@@ -1,0 +1,2707 @@
+
+```html
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hành Trình Truy Tìm Kho Báu Kiến Thức - KHTN 9</title>
+  <style>
+    :root {
+      --sky-top: #1a5fb4;
+      --sky-mid: #3584e4;
+      --sky-bot: #99c1f1;
+      --ocean-top: #1c71d8;
+      --ocean-bot: #0f3b7a;
+      --gold: #f5c211;
+      --gold-dark: #c68b00;
+      --wood: #8b5a2b;
+      --wood-dark: #5c3a1a;
+      --parchment: #fff9e6;
+      --parchment-border: #d4b475;
+      --emerald: #2ec27e;
+      --emerald-dark: #1c8553;
+      --crimson: #e01b24;
+      --crimson-dark: #a51d24;
+      --purple: #9141ac;
+      --purple-dark: #613583;
+      --text-dark: #241f31;
+      --font-main: 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #0b132b;
+      font-family: var(--font-main);
+      color: var(--text-dark);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 16:9 Stage Container */
+    #app-stage {
+      position: relative;
+      width: min(100vw, calc(100vh * 16 / 9));
+      height: min(100vh, calc(100vw * 9 / 16));
+      background: linear-gradient(180deg, #4fa4ff 0%, #98d8ff 42%, #2b8be6 43%, #114b9e 100%);
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
+      border-radius: 12px;
+      container-type: inline-size;
+    }
+
+    :fullscreen #app-stage {
+      width: 100vw;
+      height: 100vh;
+      border-radius: 0;
+    }
+
+    /* 3D Cartoon Button Styles */
+    .btn-3d {
+      border: none;
+      border-radius: 14px;
+      padding: 10px 18px;
+      font-weight: 800;
+      font-size: clamp(12px, 1.15cqw, 17px);
+      cursor: pointer;
+      color: #fff;
+      background: linear-gradient(180deg, #ffd84d 0%, #f5a623 100%);
+      box-shadow: 0 5px 0 #b87400, 0 8px 15px rgba(0,0,0,0.28);
+      text-shadow: 0 1px 2px rgba(0,0,0,0.35);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-3d:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .btn-3d:active { transform: translateY(4px); box-shadow: 0 1px 0 #b87400, 0 3px 6px rgba(0,0,0,0.25); }
+
+    .btn-green { background: linear-gradient(180deg, #3fe094 0%, #26a269 100%); box-shadow: 0 5px 0 #166b43, 0 8px 15px rgba(0,0,0,0.25); }
+    .btn-green:active { box-shadow: 0 1px 0 #166b43; }
+
+    .btn-blue { background: linear-gradient(180deg, #52a5ff 0%, #1c71d8 100%); box-shadow: 0 5px 0 #124991, 0 8px 15px rgba(0,0,0,0.25); }
+    .btn-blue:active { box-shadow: 0 1px 0 #124991; }
+
+    .btn-purple { background: linear-gradient(180deg, #b565d9 0%, #813d9c 100%); box-shadow: 0 5px 0 #532369, 0 8px 15px rgba(0,0,0,0.25); }
+    .btn-purple:active { box-shadow: 0 1px 0 #532369; }
+
+    .btn-red { background: linear-gradient(180deg, #ff6b6b 0%, #c01c28 100%); box-shadow: 0 5px 0 #821019, 0 8px 15px rgba(0,0,0,0.25); }
+    .btn-red:active { box-shadow: 0 1px 0 #821019; }
+
+    .btn-sm { padding: 6px 11px; font-size: clamp(11px, 0.95cqw, 14px); border-radius: 10px; box-shadow: 0 3px 0 rgba(0,0,0,0.3); }
+
+    /* Animated Sky & Ocean Background */
+    .bg-decor {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .cloud {
+      position: absolute;
+      background: rgba(255,255,255,0.88);
+      border-radius: 50px;
+      filter: drop-shadow(0 6px 8px rgba(15, 59, 122, 0.18));
+      animation: drift linear infinite;
+    }
+    .cloud::before, .cloud::after {
+      content: '';
+      position: absolute;
+      background: inherit;
+      border-radius: 50%;
+    }
+    .cloud.c1 { width: 11%; height: 6%; top: 9%; left: -15%; animation-duration: 55s; }
+    .cloud.c1::before { width: 55%; height: 140%; top: -55%; left: 18%; }
+    .cloud.c1::after { width: 42%; height: 110%; top: -35%; right: 15%; }
+
+    .cloud.c2 { width: 8%; height: 4.5%; top: 17%; left: -12%; animation-duration: 42s; animation-delay: -18s; opacity: 0.75; }
+    .cloud.c2::before { width: 50%; height: 130%; top: -50%; left: 20%; }
+    .cloud.c2::after { width: 40%; height: 100%; top: -30%; right: 18%; }
+
+    .cloud.c3 { width: 13%; height: 6.5%; top: 6%; left: -18%; animation-duration: 68s; animation-delay: -32s; opacity: 0.85; }
+    .cloud.c3::before { width: 55%; height: 145%; top: -60%; left: 20%; }
+    .cloud.c3::after { width: 45%; height: 115%; top: -35%; right: 15%; }
+
+    @keyframes drift {
+      from { transform: translateX(0); }
+      to { transform: translateX(130cqw); }
+    }
+
+    .sun-3d {
+      position: absolute;
+      top: 5%;
+      right: 7%;
+      width: 6.5cqw;
+      height: 6.5cqw;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff7b2, #ffd000 55%, #ff8c00 100%);
+      box-shadow: 0 0 35px rgba(255, 215, 0, 0.85), 0 0 70px rgba(255, 165, 0, 0.45);
+      animation: pulseSun 4s ease-in-out infinite;
+    }
+    @keyframes pulseSun {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    .wave-layer {
+      position: absolute;
+      left: -5%;
+      width: 110%;
+      height: 12%;
+      top: 40%;
+      background: radial-gradient(circle at 50% 100%, rgba(255,255,255,0.28) 25%, transparent 26%);
+      background-size: 4cqw 2cqw;
+      opacity: 0.45;
+      animation: waveMove 7s linear infinite;
+    }
+    @keyframes waveMove {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(4cqw); }
+    }
+
+    /* HUD Top Bar */
+    #hud-bar {
+      position: absolute;
+      top: 1.4%;
+      left: 1.5%;
+      right: 1.5%;
+      height: 9.5%;
+      background: linear-gradient(180deg, rgba(255, 250, 232, 0.96), rgba(244, 228, 188, 0.96));
+      border: 3px solid #9c6b30;
+      border-radius: 18px;
+      box-shadow: 0 6px 0 #6e481c, 0 10px 25px rgba(0,0,0,0.35);
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.4%;
+      gap: 10px;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hud-pill {
+      background: #fff;
+      border: 2px solid #d4b475;
+      border-radius: 12px;
+      padding: 4px 11px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      font-size: clamp(11px, 1.05cqw, 16px);
+      box-shadow: inset 0 -2px 0 rgba(0,0,0,0.08);
+      white-space: nowrap;
+    }
+
+    .hud-title-badge {
+      background: linear-gradient(135deg, #ff9900, #e65c00);
+      color: #fff;
+      padding: 5px 12px;
+      border-radius: 12px;
+      font-weight: 900;
+      font-size: clamp(11px, 1.1cqw, 16px);
+      text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+      box-shadow: 0 3px 0 #9e3d00;
+    }
+
+    /* Teacher Mode Team Bar */
+    #teacher-bar {
+      position: absolute;
+      top: 12.2%;
+      left: 1.5%;
+      right: 1.5%;
+      z-index: 28;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(17, 29, 58, 0.88);
+      backdrop-filter: blur(6px);
+      border: 2px solid #f5c211;
+      border-radius: 14px;
+      padding: 6px 12px;
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+      gap: 10px;
+    }
+    #teacher-bar.active { display: flex; }
+
+    .team-chips {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .team-card {
+      background: rgba(255,255,255,0.12);
+      border: 2px solid rgba(255,255,255,0.28);
+      border-radius: 11px;
+      padding: 4px 10px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: clamp(11px, 0.95cqw, 14px);
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .team-card.active-turn {
+      background: linear-gradient(135deg, rgba(245,194,17,0.35), rgba(255,120,0,0.35));
+      border-color: #ffd84d;
+      box-shadow: 0 0 14px rgba(245,194,17,0.55);
+      transform: scale(1.04);
+    }
+    .team-score-btn {
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: #fff;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .team-score-btn:hover { background: rgba(255,255,255,0.4); }
+
+    /* Map Viewport */
+    #map-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+    }
+
+    #adventure-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 6;
+    }
+
+    /* 3D Island Nodes */
+    .land-node {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 14.5cqw;
+      z-index: 12;
+      cursor: pointer;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      text-align: center;
+    }
+    .land-node:hover {
+      transform: translate(-50%, -54%) scale(1.06);
+      z-index: 18;
+    }
+    .land-node.locked {
+      filter: grayscale(0.65) brightness(0.85);
+    }
+    .land-node.locked:hover {
+      transform: translate(-50%, -50%) scale(1.02);
+    }
+
+    .island-3d-base {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1.55 / 1;
+      border-radius: 50% 50% 45% 45% / 42% 42% 58% 58%;
+      box-shadow:
+        0 10px 0 rgba(64, 42, 20, 0.72),
+        0 18px 25px rgba(0, 15, 45, 0.45),
+        inset 0 8px 12px rgba(255,255,255,0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 3px solid rgba(255,255,255,0.65);
+      animation: floatIsland 3.8s ease-in-out infinite;
+    }
+    .land-node:nth-child(even) .island-3d-base { animation-delay: -1.9s; }
+
+    @keyframes floatIsland {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .island-icon {
+      font-size: clamp(24px, 3.1cqw, 48px);
+      filter: drop-shadow(0 4px 4px rgba(0,0,0,0.3));
+      line-height: 1;
+    }
+
+    .island-label {
+      margin-top: 6px;
+      background: linear-gradient(180deg, #fff9e6, #f5e1b5);
+      border: 2px solid #8b5a2b;
+      border-radius: 11px;
+      padding: 3px 8px;
+      font-weight: 800;
+      font-size: clamp(10px, 0.92cqw, 14px);
+      color: #3d250e;
+      box-shadow: 0 3px 0 #5c3a1a, 0 5px 10px rgba(0,0,0,0.25);
+      display: inline-block;
+      line-height: 1.25;
+    }
+
+    .island-progress-pill {
+      position: absolute;
+      top: -10px;
+      right: -4px;
+      background: #241f31;
+      color: #ffd84d;
+      border: 2px solid #ffd84d;
+      border-radius: 99px;
+      padding: 2px 8px;
+      font-size: clamp(9px, 0.85cqw, 13px);
+      font-weight: 800;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.35);
+    }
+
+    .island-chest {
+      position: absolute;
+      bottom: -4px;
+      left: -6px;
+      font-size: clamp(16px, 1.8cqw, 28px);
+      filter: drop-shadow(0 3px 4px rgba(0,0,0,0.4));
+      transition: transform 0.3s;
+    }
+    .land-node.completed .island-chest {
+      animation: bounceChest 2s infinite;
+    }
+    @keyframes bounceChest {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(1.15) rotate(-6deg); }
+    }
+
+    .obstacle-lock {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -55%);
+      background: rgba(20, 20, 35, 0.85);
+      color: #fff;
+      border: 2px solid #ff7800;
+      border-radius: 12px;
+      padding: 4px 9px;
+      font-size: clamp(10px, 0.9cqw, 14px);
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    /* Explorer Character Avatar on Map */
+    #map-avatar {
+      position: absolute;
+      z-index: 22;
+      transform: translate(-50%, -100%);
+      pointer-events: none;
+      transition: left 1.1s cubic-bezier(0.34, 1.2, 0.64, 1), top 1.1s cubic-bezier(0.34, 1.2, 0.64, 1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .avatar-bubble {
+      background: radial-gradient(circle at 30% 30%, #fff, #ffe082);
+      border: 3px solid #e65c00;
+      border-radius: 50%;
+      width: 3.8cqw;
+      height: 3.8cqw;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(18px, 2.2cqw, 34px);
+      box-shadow: 0 6px 0 #b84a00, 0 10px 18px rgba(0,0,0,0.4);
+      animation: avatarHop 1.4s ease-in-out infinite;
+    }
+    @keyframes avatarHop {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+    .avatar-shadow {
+      width: 2.6cqw;
+      height: 0.7cqw;
+      background: rgba(0,0,0,0.35);
+      border-radius: 50%;
+      margin-top: 2px;
+    }
+
+    /* Modal Overlay System */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 20, 45, 0.74);
+      backdrop-filter: blur(5px);
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 2%;
+      animation: fadeIn 0.22s ease;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-box {
+      width: 92%;
+      max-height: 92%;
+      background: var(--parchment);
+      border: 4px solid #8b5a2b;
+      border-radius: 24px;
+      box-shadow: 0 10px 0 #5c3a1a, 0 25px 60px rgba(0,0,0,0.6);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: popIn 0.28s cubic-bezier(0.34, 1.45, 0.64, 1);
+    }
+    @keyframes popIn {
+      from { transform: scale(0.86); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    /* Start Screen Styling */
+    .start-box {
+      width: 84%;
+      background: linear-gradient(180deg, #fffdf5 0%, #fff1cc 100%);
+      border: 5px solid #9c6b30;
+      border-radius: 28px;
+      padding: 2.2% 3%;
+      box-shadow: 0 12px 0 #5c3a1a, 0 25px 60px rgba(0,0,0,0.65);
+      text-align: center;
+      max-height: 92%;
+      overflow-y: auto;
+    }
+
+    .game-logo {
+      font-size: clamp(20px, 2.7cqw, 40px);
+      font-weight: 900;
+      color: #b84a00;
+      text-shadow: 0 3px 0 #ffd84d, 0 5px 10px rgba(0,0,0,0.18);
+      margin: 0 0 4px 0;
+      letter-spacing: 0.4px;
+    }
+    .game-subtitle {
+      font-size: clamp(12px, 1.15cqw, 17px);
+      font-weight: 700;
+      color: #4a3519;
+      margin: 0 0 14px 0;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-top: 10px;
+    }
+
+    .mode-card {
+      background: #fff;
+      border: 3px solid #d4b475;
+      border-radius: 20px;
+      padding: 14px 18px;
+      text-align: left;
+      box-shadow: 0 6px 0 #d4b475;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .mode-card h3 {
+      margin: 0;
+      font-size: clamp(15px, 1.45cqw, 22px);
+      color: #1c71d8;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .mode-card.teacher h3 { color: #813d9c; }
+
+    .avatar-picker {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .avatar-opt {
+      border: 2px solid #d4b475;
+      background: #fff9e6;
+      border-radius: 12px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: clamp(11px, 0.95cqw, 14px);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s;
+    }
+    .avatar-opt.selected {
+      border-color: #e65c00;
+      background: #ffe082;
+      box-shadow: 0 3px 0 #c68b00;
+      transform: translateY(-2px);
+    }
+
+    .styled-input {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 2px solid #c9a66b;
+      font-size: clamp(12px, 1.05cqw, 15px);
+      font-weight: 700;
+      outline: none;
+      background: #fffdf8;
+      color: #241f31;
+    }
+    .styled-input:focus { border-color: #1c71d8; }
+
+    /* Challenge Header & Body */
+    .challenge-header {
+      background: linear-gradient(90deg, #1a5fb4, #26a269);
+      color: #fff;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 3px solid #8b5a2b;
+    }
+    .challenge-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tag-pill {
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.45);
+      border-radius: 99px;
+      padding: 3px 10px;
+      font-size: clamp(10px, 0.9cqw, 13px);
+      font-weight: 800;
+    }
+    .tag-level { background: #ffd84d; color: #3d250e; border-color: #fff; }
+
+    .timer-badge {
+      background: #241f31;
+      color: #3fe094;
+      border: 2px solid #fff;
+      border-radius: 12px;
+      padding: 4px 12px;
+      font-weight: 900;
+      font-size: clamp(12px, 1.2cqw, 18px);
+    }
+    .timer-badge.urgent { color: #ff6b6b; animation: pulseSun 0.7s infinite; }
+
+    .challenge-body {
+      padding: 16px 22px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .question-prompt {
+      font-size: clamp(14px, 1.35cqw, 21px);
+      font-weight: 800;
+      color: #1e1b2c;
+      line-height: 1.42;
+      background: #fff;
+      border: 2px solid #e6cfa3;
+      border-radius: 16px;
+      padding: 12px 16px;
+      box-shadow: 0 3px 0 rgba(212, 180, 117, 0.5);
+    }
+
+    /* Interactive Question Types */
+    .mcq-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .mcq-option {
+      background: #fff;
+      border: 3px solid #d4b475;
+      border-radius: 15px;
+      padding: 12px 14px;
+      text-align: left;
+      font-size: clamp(13px, 1.15cqw, 17px);
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 4px 0 #d4b475;
+      transition: all 0.15s;
+      color: #241f31;
+    }
+    .mcq-option:hover:not(:disabled) { background: #fff4d1; transform: translateY(-2px); }
+    .mcq-option.selected { border-color: #1c71d8; background: #dceeff; box-shadow: 0 4px 0 #1c71d8; }
+    .mcq-option.correct { border-color: #26a269; background: #d4f7e5; box-shadow: 0 4px 0 #26a269; }
+    .mcq-option.wrong { border-color: #c01c28; background: #ffd9dc; box-shadow: 0 4px 0 #c01c28; }
+
+    .opt-letter {
+      min-width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: #f5c211;
+      color: #3d250e;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* True / False 4-row */
+    .tf-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .tf-row {
+      background: #fff;
+      border: 2px solid #e0c896;
+      border-radius: 13px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: clamp(12px, 1.08cqw, 16px);
+      font-weight: 700;
+    }
+    .tf-row.correct { border-color: #26a269; background: #d4f7e5; }
+    .tf-row.wrong { border-color: #c01c28; background: #ffd9dc; }
+    .tf-btns { display: flex; gap: 6px; flex-shrink: 0; }
+    .tf-btn {
+      padding: 5px 12px;
+      border-radius: 9px;
+      border: 2px solid #ccc;
+      background: #f6f6f6;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: clamp(11px, 0.95cqw, 14px);
+    }
+    .tf-btn.active-true { background: #26a269; color: #fff; border-color: #166b43; }
+    .tf-btn.active-false { background: #e01b24; color: #fff; border-color: #821019; }
+
+    /* Fill-in-the-blank */
+    .blank-sentence {
+      background: #fff;
+      border: 2px solid #d4b475;
+      border-radius: 16px;
+      padding: 16px;
+      font-size: clamp(14px, 1.25cqw, 19px);
+      font-weight: 700;
+      line-height: 2;
+    }
+    .blank-slot {
+      display: inline-block;
+      min-width: 110px;
+      padding: 2px 12px;
+      margin: 0 4px;
+      border-bottom: 3px dashed #1c71d8;
+      background: #eef6ff;
+      border-radius: 8px;
+      color: #1c71d8;
+      font-weight: 900;
+      text-align: center;
+      cursor: pointer;
+    }
+    .blank-slot.active-slot { background: #ffe082; border-color: #e65c00; color: #3d250e; }
+    .blank-slot.correct { background: #d4f7e5; border-color: #26a269; color: #166b43; }
+    .blank-slot.wrong { background: #ffd9dc; border-color: #c01c28; color: #a51d24; }
+
+    .chip-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px;
+      background: rgba(255,255,255,0.7);
+      border-radius: 14px;
+      border: 2px dashed #c9a66b;
+    }
+    .word-chip {
+      background: linear-gradient(180deg, #fff, #f3e5c2);
+      border: 2px solid #9c6b30;
+      border-radius: 10px;
+      padding: 6px 14px;
+      font-weight: 800;
+      font-size: clamp(12px, 1.05cqw, 16px);
+      cursor: pointer;
+      box-shadow: 0 3px 0 #9c6b30;
+      transition: transform 0.1s;
+    }
+    .word-chip:hover { transform: translateY(-2px); }
+    .word-chip.used { opacity: 0.45; }
+
+    /* Matching */
+    .match-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 16px;
+    }
+    .match-col { display: flex; flex-direction: column; gap: 8px; }
+    .match-item {
+      background: #fff;
+      border: 2px solid #d4b475;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: clamp(11px, 1.02cqw, 15px);
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 3px 0 #d4b475;
+    }
+    .match-item.selected { border-color: #e65c00; background: #fff0c2; }
+    .match-item.paired { border-color: #1c71d8; background: #e8f3ff; }
+    .match-item.correct { border-color: #26a269; background: #d4f7e5; }
+    .match-item.wrong { border-color: #c01c28; background: #ffd9dc; }
+    .pair-badge {
+      background: #1c71d8;
+      color: #fff;
+      border-radius: 7px;
+      padding: 2px 7px;
+      font-size: 0.85em;
+      font-weight: 900;
+    }
+
+    /* Drag & Drop Buckets */
+    .buckets-grid {
+      display: grid;
+      gap: 12px;
+    }
+    .bucket-box {
+      background: #fff;
+      border: 3px dashed #8b5a2b;
+      border-radius: 16px;
+      padding: 10px;
+      min-height: 95px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .bucket-box.drag-over { background: #fff3cc; border-color: #e65c00; }
+    .bucket-title {
+      font-weight: 900;
+      font-size: clamp(12px, 1.08cqw, 16px);
+      color: #fff;
+      background: #1c71d8;
+      padding: 5px 10px;
+      border-radius: 10px;
+      text-align: center;
+    }
+    .bucket-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .drag-chip {
+      background: #fff9e6;
+      border: 2px solid #c68b00;
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-size: clamp(11px, 0.98cqw, 15px);
+      font-weight: 700;
+      cursor: grab;
+      box-shadow: 0 3px 0 #c68b00;
+    }
+    .drag-chip.active-chip { background: #ffe082; border-color: #e65c00; transform: scale(1.03); }
+    .drag-chip.correct { background: #d4f7e5; border-color: #26a269; box-shadow: 0 3px 0 #26a269; }
+    .drag-chip.wrong { background: #ffd9dc; border-color: #c01c28; box-shadow: 0 3px 0 #c01c28; }
+
+    /* Problem Solving / Situational */
+    .problem-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    .diagram-card {
+      background: #fff;
+      border: 2px solid #d4b475;
+      border-radius: 16px;
+      padding: 10px;
+      text-align: center;
+    }
+    .input-group-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .calc-field {
+      background: #fff;
+      border: 2px solid #d4b475;
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .calc-field label {
+      font-weight: 800;
+      font-size: clamp(12px, 1.05cqw, 15px);
+      color: #3d250e;
+    }
+    .calc-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .calc-input-row input {
+      flex: 1;
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 2px solid #1c71d8;
+      font-size: clamp(13px, 1.15cqw, 17px);
+      font-weight: 800;
+    }
+    .unit-tag {
+      background: #eef4ff;
+      border: 1px solid #99c1f1;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-weight: 800;
+      color: #1a5fb4;
+    }
+
+    /* Hint & Feedback Boxes */
+    .hint-box {
+      background: #fff4cc;
+      border: 2px solid #f5c211;
+      border-radius: 14px;
+      padding: 9px 14px;
+      font-size: clamp(12px, 1.02cqw, 15px);
+      font-weight: 700;
+      color: #5c3a1a;
+      display: none;
+    }
+    .hint-box.show { display: block; animation: fadeIn 0.2s; }
+
+    .feedback-box {
+      border-radius: 16px;
+      padding: 12px 16px;
+      font-size: clamp(12px, 1.08cqw, 16px);
+      font-weight: 700;
+      display: none;
+      line-height: 1.45;
+    }
+    .feedback-box.show { display: block; animation: popIn 0.25s; }
+    .feedback-box.success { background: #d4f7e5; border: 3px solid #26a269; color: #0e5232; }
+    .feedback-box.error { background: #ffe2e5; border: 3px solid #c01c28; color: #7a1017; }
+
+    .challenge-footer {
+      background: #f4e4bc;
+      border-top: 3px solid #d4b475;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Inventory / Review / Victory Modals */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .collect-card {
+      background: #fff;
+      border: 3px solid #d4b475;
+      border-radius: 16px;
+      padding: 12px;
+      text-align: center;
+      box-shadow: 0 4px 0 #d4b475;
+    }
+    .collect-card.locked { opacity: 0.48; filter: grayscale(0.8); }
+    .collect-icon { font-size: clamp(26px, 3cqw, 44px); }
+
+    /* Confetti Canvas */
+    #fx-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 80;
+    }
+
+    /* Bottom Helper Strip */
+    #bottom-strip {
+      position: absolute;
+      bottom: 1.2%;
+      left: 1.5%;
+      right: 1.5%;
+      z-index: 25;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+    .bottom-pill {
+      pointer-events: auto;
+      background: rgba(20, 30, 58, 0.84);
+      color: #fff;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-radius: 12px;
+      padding: 5px 12px;
+      font-size: clamp(10px, 0.92cqw, 14px);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    @media (max-width: 720px) {
+      .mode-grid, .mcq-grid, .problem-layout, .cards-grid { grid-template-columns: 1fr; }
+    }
+  /* Tối ưu hiển thị khi cầm dọc điện thoại */
+@media (max-aspect-ratio: 1/1) {
+  #app-stage {
+    width: 100vw;
+    height: 100vh;
+    border-radius: 0;
+  }
+  #hud-bar {
+    height: auto;
+    flex-wrap: wrap;
+    padding: 6px 8px;
+    gap: 5px;
+  }
+  .land-node {
+    width: 24vw;
+  }
+  .modal-box, .start-box {
+    width: 96% !important;
+    max-height: 94%;
+  }
+  .match-grid, .buckets-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+</style>
+</head>
+<body>
+  <div id="app-stage">
+    <!-- Animated Background -->
+    <div class="bg-decor">
+      <div class="sun-3d"></div>
+      <div class="cloud c1"></div>
+      <div class="cloud c2"></div>
+      <div class="cloud c3"></div>
+      <div class="wave-layer"></div>
+    </div>
+
+    <!-- Top HUD -->
+    <header id="hud-bar" style="display:none;">
+      <div class="hud-group">
+        <span class="hud-title-badge" id="hud-mode-label">🧭 THÁM HIỂM CÁ NHÂN</span>
+        <div class="hud-pill" id="hud-player-pill">👤 <span id="hud-player-name">Nhà Thám Hiểm</span></div>
+        <div class="hud-pill">⭐ <span id="hud-score">0</span> điểm</div>
+        <div class="hud-pill">🪙 <span id="hud-coins">100</span> xu</div>
+      </div>
+
+      <div class="hud-group">
+        <button class="btn-3d btn-purple btn-sm" onclick="openInventory()">🎒 Túi đồ (<span id="hud-items-count">0</span>/6)</button>
+        <button class="btn-3d btn-red btn-sm" onclick="openMistakeArena()">🛠️ Sửa lỗi (<span id="hud-mistakes-count">0</span>)</button>
+        <button class="btn-3d btn-blue btn-sm" id="btn-bgm" onclick="toggleBGM()">🎵 Nhạc: Bật</button>
+        <button class="btn-3d btn-sm" onclick="toggleFullscreen()">⛶ Toàn màn hình</button>
+        <button class="btn-3d btn-green btn-sm" onclick="backToStart()">🏠 Menu</button>
+      </div>
+    </header>
+
+    <!-- Teacher Mode Control Bar -->
+    <div id="teacher-bar">
+      <div class="team-chips" id="teacher-teams-container"></div>
+      <div class="hud-group">
+        <button class="btn-3d btn-sm" onclick="spinRandomTeam()">🎲 Bốc thăm đội</button>
+        <select id="teacher-timer-select" class="styled-input" style="width:auto;padding:4px 8px;font-size:12px;" onchange="updateTimerSetting(this.value)">
+          <option value="0">⏱️ Không giới hạn</option>
+          <option value="20">⏱️ 20 giây</option>
+          <option value="30" selected>⏱️ 30 giây</option>
+          <option value="45">⏱️ 45 giây</option>
+          <option value="60">⏱️ 60 giây</option>
+        </select>
+        <button class="btn-3d btn-green btn-sm" id="btn-unlock-all" onclick="toggleUnlockAll()">🔓 Mở tự do: TẮT</button>
+        <button class="btn-3d btn-purple btn-sm" onclick="openLeaderboard()">🏆 Bảng xếp hạng</button>
+      </div>
+    </div>
+
+    <!-- Adventure Map Screen -->
+    <main id="map-screen" style="display:none;">
+      <svg id="adventure-svg" viewBox="0 0 1600 900" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="pathGold" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#ffd84d" />
+            <stop offset="50%" stop-color="#ffaa00" />
+            <stop offset="100%" stop-color="#ffd84d" />
+          </linearGradient>
+          <filter id="glow">
+            <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
+            <feMerge>
+              <feMergeNode in="coloredBlur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+        </defs>
+        <!-- Decorative archipelago backdrop silhouettes -->
+        <path d="M0,430 Q260,390 520,420 T1060,410 T1600,435 L1600,900 L0,900 Z" fill="rgba(11, 56, 122, 0.25)"/>
+        <!-- Adventure Dotted Paths (updated dynamically) -->
+        <g id="svg-paths-layer"></g>
+      </svg>
+
+      <!-- 6 Island Nodes injected by JS -->
+      <div id="islands-layer"></div>
+
+      <!-- Moving Explorer Character -->
+      <div id="map-avatar" style="left:14%; top:65%;">
+        <div class="avatar-bubble" id="avatar-emoji">🧑‍🔬</div>
+        <div class="avatar-shadow"></div>
+      </div>
+
+      <!-- Bottom Status Strip -->
+      <div id="bottom-strip">
+        <div class="bottom-pill">🗺️ Nhấp vào vùng đất đang sáng để chinh phục thử thách KHTN 9 (Bài 2 → Bài 13)</div>
+        <div class="bottom-pill" id="overall-progress-pill">Tiến độ: 0 / 32 thử thách</div>
+      </div>
+    </main>
+
+    <!-- Start / Mode Selection Modal -->
+    <div id="start-modal" class="modal-backdrop open">
+      <div class="start-box">
+        <h1 class="game-logo">🏴‍☠️ HÀNH TRÌNH TRUY TÌM KHO BÁU KIẾN THỨC</h1>
+        <p class="game-subtitle">Ôn tập Toàn diện Khoa học Tự nhiên 9 (Cơ học • Quang học • Điện học — Bài 2 đến Bài 13)</p>
+
+        <div class="mode-grid">
+          <!-- Individual Mode -->
+          <div class="mode-card">
+            <div>
+              <h3>🧭 Chế độ Cá Nhân (Tự luyện)</h3>
+              <p style="margin:6px 0 10px;font-size:clamp(11px,0.98cqw,14px);color:#555;">
+                Tự khám phá 6 vùng đất, tích xu mở gợi ý, thu thập 6 bảo vật và ôn lại kiến thức sai trong Đấu trường sửa lỗi.
+              </p>
+              <label style="font-weight:800;font-size:12px;">Tên nhà thám hiểm:</label>
+              <input id="inp-player-name" class="styled-input" value="Nhà Thám Hiểm Nhí" maxlength="24" style="margin:4px 0 8px;"/>
+              <label style="font-weight:800;font-size:12px;display:block;margin-bottom:4px;">Chọn nhân vật:</label>
+              <div class="avatar-picker" id="avatar-picker">
+                <div class="avatar-opt selected" data-emoji="🧑‍🔬" onclick="pickAvatar(this)">🧑‍🔬 Nhà Vật Lý</div>
+                <div class="avatar-opt" data-emoji="🧙‍♂️" onclick="pickAvatar(this)">🧙‍♂️ Pháp Sư Quang</div>
+                <div class="avatar-opt" data-emoji="👩‍🚀" onclick="pickAvatar(this)">👩‍🚀 Phi Hành Gia</div>
+                <div class="avatar-opt" data-emoji="🦊" onclick="pickAvatar(this)">🦊 Cáo Thông Thái</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn-3d btn-green" style="flex:1;" onclick="startIndividualMode(false)">🚀 Tiếp tục / Bắt đầu</button>
+              <button class="btn-3d btn-red btn-sm" onclick="startIndividualMode(true)" title="Chơi lại từ đầu">🔄 Mới</button>
+            </div>
+          </div>
+
+          <!-- Teacher / Classroom Mode -->
+          <div class="mode-card teacher">
+            <div>
+              <h3>📺 Chế độ Giáo Viên (Tivi Lớp Học)</h3>
+              <p style="margin:6px 0 10px;font-size:clamp(11px,0.98cqw,14px);color:#555;">
+                Tổ chức thi đua theo đội trên màn hình lớn! Có đồng hồ đếm ngược, bốc thăm đội ngẫu nhiên, cộng điểm trực tiếp và mở khóa tự do.
+              </p>
+              <label style="font-weight:800;font-size:12px;">Số đội tham gia:</label>
+              <select id="sel-team-count" class="styled-input" style="margin:4px 0 8px;" onchange="renderTeamInputs()">
+                <option value="2">2 Đội thi đấu</option>
+                <option value="3">3 Đội thi đấu</option>
+                <option value="4" selected>4 Đội thi đấu</option>
+              </select>
+              <div id="team-names-inputs" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"></div>
+            </div>
+            <button class="btn-3d btn-purple" onclick="startTeacherMode()">🎓 Vào Bảng Điều Khiển Lớp Học</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Challenge Modal -->
+    <div id="challenge-modal" class="modal-backdrop">
+      <div class="modal-box">
+        <div class="challenge-header">
+          <div class="challenge-meta">
+            <span class="tag-pill" id="ch-land-name">Vùng 1</span>
+            <span class="tag-pill tag-level" id="ch-level">Nhận biết</span>
+            <span class="tag-pill" id="ch-topic">Bài 2</span>
+            <span class="tag-pill" id="ch-progress">Câu 1/5</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="timer-badge" id="ch-timer" style="display:none;">⏱️ 30s</span>
+            <button class="btn-3d btn-red btn-sm" onclick="closeChallengeModal()">✖ Thoát</button>
+          </div>
+        </div>
+
+        <div class="challenge-body" id="ch-body">
+          <!-- Dynamic Question Content -->
+        </div>
+
+        <div class="challenge-footer">
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button class="btn-3d btn-sm" id="btn-hint" onclick="showHint()">💡 Gợi ý (-10 xu)</button>
+            <button class="btn-3d btn-purple btn-sm" id="btn-teacher-reveal" style="display:none;" onclick="teacherRevealAnswer()">👁️ Mở đáp án (GV)</button>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;" id="ch-action-buttons">
+            <button class="btn-3d btn-green" id="btn-submit-answer" onclick="submitCurrentAnswer()">✅ Kiểm tra đáp án</button>
+            <button class="btn-3d btn-sm" id="btn-retry-question" style="display:none;" onclick="retryCurrentQuestion()">🔄 Thử lại (Sửa lỗi)</button>
+            <button class="btn-3d btn-blue" id="btn-next-question" style="display:none;" onclick="nextQuestion()">➡️ Tiếp theo</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Inventory & Badges Modal -->
+    <div id="inventory-modal" class="modal-backdrop">
+      <div class="modal-box" style="width:78%;">
+        <div class="challenge-header" style="background:linear-gradient(90deg,#813d9c,#c68b00);">
+          <strong style="font-size:clamp(14px,1.4cqw,20px);">🎒 KHO BÁU VẬT PHẨM & HUY HIỆU THÀNH TÍCH</strong>
+          <button class="btn-3d btn-red btn-sm" onclick="closeModal('inventory-modal')">✖ Đóng</button>
+        </div>
+        <div class="challenge-body" id="inventory-body"></div>
+      </div>
+    </div>
+
+    <!-- Mistake Review Arena Modal -->
+    <div id="mistake-modal" class="modal-backdrop">
+      <div class="modal-box" style="width:78%;">
+        <div class="challenge-header" style="background:linear-gradient(90deg,#c01c28,#e65c00);">
+          <strong style="font-size:clamp(14px,1.4cqw,20px);">🛠️ ĐẤU TRƯỜNG SỬA LỖI & ÔN TẬP KIẾN THỨC</strong>
+          <button class="btn-3d btn-red btn-sm" onclick="closeModal('mistake-modal')">✖ Đóng</button>
+        </div>
+        <div class="challenge-body" id="mistake-body"></div>
+      </div>
+    </div>
+
+    <!-- Chest / Victory / Leaderboard Modal -->
+    <div id="ceremony-modal" class="modal-backdrop">
+      <div class="modal-box" style="width:68%;text-align:center;">
+        <div class="challenge-header" style="background:linear-gradient(90deg,#e65c00,#f5c211);color:#3d250e;">
+          <strong id="ceremony-title" style="font-size:clamp(15px,1.5cqw,22px);">🎉 CHÚC MỪNG!</strong>
+          <button class="btn-3d btn-red btn-sm" onclick="closeModal('ceremony-modal')">✖ Đóng</button>
+        </div>
+        <div class="challenge-body" id="ceremony-body" style="align-items:center;"></div>
+      </div>
+    </div>
+
+    <canvas id="fx-canvas"></canvas>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. WEB AUDIO API SYNTHESIZER (100% OFFLINE SOUND EFFECTS & MUSIC)
+       ========================================================================= */
+    const SoundEngine = (() => {
+      let ctx = null;
+      let bgmEnabled = true;
+      let bgmInterval = null;
+      let noteIdx = 0;
+      const melody = [523.25, 659.25, 783.99, 659.25, 880, 783.99, 659.25, 587.33];
+
+      function init() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') ctx.resume();
+      }
+
+      function playTone(freq, dur = 0.14, type = 'triangle', vol = 0.12, delay = 0) {
+        init();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+        gain.gain.setValueAtTime(vol, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + dur);
+      }
+
+      return {
+        click: () => playTone(660, 0.06, 'sine', 0.08),
+        correct: () => {
+          playTone(523.25, 0.12, 'triangle', 0.14, 0);
+          playTone(659.25, 0.12, 'triangle', 0.14, 0.09);
+          playTone(783.99, 0.22, 'triangle', 0.16, 0.18);
+        },
+        wrong: () => {
+          playTone(220, 0.16, 'sawtooth', 0.09, 0);
+          playTone(175, 0.25, 'sawtooth', 0.09, 0.14);
+        },
+        unlock: () => {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 0.22, 'triangle', 0.15, i * 0.1));
+        },
+        tick: () => playTone(880, 0.04, 'square', 0.04),
+        startBGM: () => {
+          if (bgmInterval) clearInterval(bgmInterval);
+          bgmInterval = setInterval(() => {
+            if (!bgmEnabled || !ctx) return;
+            playTone(melody[noteIdx % melody.length], 0.22, 'sine', 0.025);
+            noteIdx++;
+          }, 520);
+        },
+        toggleBGM: () => {
+          bgmEnabled = !bgmEnabled;
+          return bgmEnabled;
+        },
+        isBGM: () => bgmEnabled
+      };
+    })();
+
+    /* =========================================================================
+       2. CURRICULUM DATA & 6 LANDS (KHTN 9: BÀI 2 -> BÀI 13)
+       ========================================================================= */
+    const LANDS = [
+      {
+        id: 0,
+        name: "Thung Lũng Cơ Năng",
+        sub: "Bài 2, 3, 4 • Cơ học",
+        icon: "⛰️",
+        x: 13, y: 71,
+        bg: "linear-gradient(180deg, #57e389 0%, #26a269 65%, #8b5a2b 100%)",
+        artifact: { icon: "💎", name: "Viên Ngọc Cơ Năng", desc: "Tích trữ động năng và thế năng chuyển hóa không ngừng!" },
+        badge: "🏅 Nhà Lực Học Tập Sự",
+        questions: [
+          {
+            id: "L1Q1", type: "mcq", level: "Nhận biết", topic: "Bài 2. Động năng - Thế năng",
+            prompt: "Một vật có khối lượng m đang chuyển động với tốc độ v. Biểu thức tính động năng (Wđ) của vật là gì?",
+            options: ["Wđ = m · v", "Wđ = 1/2 · m · v²", "Wđ = 10 · m · h", "Wđ = m · v²"],
+            answer: 1,
+            hint: "Động năng tỉ lệ thuận với khối lượng và bình phương tốc độ.",
+            explain: "Công thức tính động năng là Wđ = 1/2 · m · v² (đơn vị Jun, ký hiệu J)."
+          },
+          {
+            id: "L1Q2", type: "fillblank", level: "Thông hiểu", topic: "Bài 3. Cơ năng",
+            prompt: "Hoàn thành phát biểu về sự chuyển hóa cơ năng bằng cách chọn từ thích hợp điền vào chỗ trống:",
+            template: "Khi một vật rơi tự do từ trên cao xuống đất (bỏ qua lực cản không khí), ___0___ của vật giảm dần và chuyển hóa thành ___1___; tổng cơ năng của vật được bảo toàn.",
+            chips: ["thế năng", "động năng", "công suất", "nhiệt năng"],
+            answers: ["thế năng", "động năng"],
+            hint: "Độ cao giảm thì đại lượng nào giảm? Tốc độ tăng thì đại lượng nào tăng?",
+            explain: "Khi rơi xuống, độ cao giảm nên thế năng giảm, đồng thời tốc độ tăng nên động năng tăng."
+          },
+          {
+            id: "L1Q3", type: "truefalse", level: "Thông hiểu", topic: "Bài 4. Công - Công suất",
+            prompt: "Xác định tính Đúng / Sai cho các nhận định về công cơ học và công suất:",
+            statements: [
+              { text: "a) Một vận động viên giữ yên quả tạ trên cao trong 5 giây đang thực hiện công cơ học lên quả tạ.", ans: false },
+              { text: "b) Đơn vị đo công suất là Oát (W), với 1 W = 1 J/s.", ans: true },
+              { text: "c) Số Oát ghi trên máy bơm cho biết công lớn nhất máy có thể tạo ra.", ans: false },
+              { text: "d) Hai máy thực hiện cùng một công, máy nào làm xong nhanh hơn thì có công suất lớn hơn.", ans: true }
+            ],
+            hint: "Công cơ học chỉ có khi có lực tác dụng và vật dịch chuyển theo phương không vuông góc với lực. Công suất là công thực hiện trong 1 giây.",
+            explain: "a) Sai vì quãng đường s = 0 nên A = 0; c) Sai vì số Oát cho biết công suất định mức (tốc độ thực hiện công)."
+          },
+          {
+            id: "L1Q4", type: "matching", level: "Nhận biết", topic: "Bài 2, 3, 4 Tổng hợp",
+            prompt: "Ghép mỗi khái niệm ở cột trái với mô tả / công thức tương ứng ở cột phải (có 1 ý gây nhiễu):",
+            left: ["1. Động năng", "2. Thế năng trọng trường", "3. Công cơ học", "4. Công suất"],
+            right: [
+              { key: "A", text: "Wt = P · h (phụ thuộc trọng lượng và độ cao)" },
+              { key: "B", text: "Đặc trưng cho tốc độ thực hiện công: P = A / t" },
+              { key: "C", text: "Hiệu suất truyền tải nhiệt lượng Q = m·c·Δt" },
+              { key: "D", text: "Phụ thuộc khối lượng và tốc độ: Wđ = 1/2 · m · v²" },
+              { key: "E", text: "A = F · s (khi lực cùng hướng chuyển động)" }
+            ],
+            answers: ["D", "A", "E", "B"],
+            hint: "Nhớ kỹ đơn vị và đại lượng đặc trưng của từng công thức cơ học.",
+            explain: "1-D (Động năng), 2-A (Thế năng), 3-E (Công cơ học), 4-B (Công suất)."
+          },
+          {
+            id: "L1Q5", type: "problem", level: "Vận dụng cao", topic: "Bài 3. Bảo toàn cơ năng",
+            prompt: "Một viên bi nặng m = 200 g được thả rơi tự do từ độ cao h = 5 m so với mặt đất (lấy P = 10·m, bỏ qua lực cản không khí). Tính thế năng ban đầu và tốc độ của viên bi ngay trước khi chạm đất?",
+            diagram: `<svg viewBox="0 0 260 140" width="100%" height="125"><rect x="10" y="120" width="240" height="12" fill="#26a269" rx="4"/><line x1="65" y1="22" x2="65" y2="120" stroke="#1c71d8" stroke-dasharray="4" stroke-width="2"/><circle cx="65" cy="22" r="10" fill="#e65c00"/><text x="82" y="26" font-size="12" font-weight="bold" fill="#241f31">m = 0,2 kg</text><text x="82" y="75" font-size="12" font-weight="bold" fill="#1a5fb4">h = 5 m</text><text x="14" y="114" font-size="11" fill="#555">Mốc thế năng (mặt đất)</text></svg>`,
+            fields: [
+              { label: "a) Thế năng ban đầu Wt:", unit: "J", answer: 10, tol: 0.05 },
+              { label: "b) Tốc độ ngay trước khi chạm đất v:", unit: "m/s", answer: 10, tol: 0.1 }
+            ],
+            hint: "Đổi m = 0,2 kg. Wt = 10·m·h. Khi chạm đất toàn bộ thế năng chuyển thành động năng: Wđ = 1/2·m·v² = Wt.",
+            explain: "Wt = 10 × 0,2 × 5 = 10 J. Vì bảo toàn cơ năng: 1/2 × 0,2 × v² = 10 ⇒ v² = 100 ⇒ v = 10 m/s."
+          }
+        ]
+      },
+      {
+        id: 1,
+        name: "Vịnh Khúc Xạ & Phản Xạ",
+        sub: "Bài 5, 6 • Khúc xạ - PXTP",
+        icon: "🌊",
+        x: 31, y: 50,
+        bg: "linear-gradient(180deg, #62a0ea 0%, #1c71d8 68%, #0f3b7a 100%)",
+        artifact: { icon: "🧭", name: "La Bàn Quang Học", desc: "Đo chính xác đường đi tia sáng qua mọi mặt phân cách!" },
+        badge: "🏅 Hoa Tiêu Quang Học",
+        questions: [
+          {
+            id: "L2Q1", type: "mcq", level: "Nhận biết", topic: "Bài 5. Khúc xạ ánh sáng",
+            prompt: "Khi tia sáng truyền từ không khí sang nước (từ môi trường chiết quang kém sang môi trường chiết quang hơn), mối quan hệ giữa góc tới i và góc khúc xạ r là:",
+            options: ["r > i", "r < i", "r = i", "r = 90°"],
+            answer: 1,
+            hint: "Chiết suất của nước lớn hơn không khí (n₂ > n₁), áp dụng n₁·sin(i) = n₂·sin(r).",
+            explain: "Vì n₂ > n₁ nên sin(r) < sin(i), suy ra góc khúc xạ r nhỏ hơn góc tới i (tia khúc xạ gần pháp tuyến hơn)."
+          },
+          {
+            id: "L2Q2", type: "fillblank", level: "Thông hiểu", topic: "Bài 6. Phản xạ toàn phần",
+            prompt: "Điền từ khóa chính xác để hoàn thiện hai điều kiện xảy ra hiện tượng phản xạ toàn phần:",
+            template: "Phản xạ toàn phần xảy ra khi ánh sáng truyền từ môi trường chiết quang ___0___ sang môi trường chiết quang kém (n₁ > n₂) và góc tới i phải ___1___ góc tới hạn ith.",
+            chips: ["hơn", "kém", "lớn hơn hoặc bằng", "nhỏ hơn"],
+            answers: ["hơn", "lớn hơn hoặc bằng"],
+            hint: "Xem lại điều kiện n₁ > n₂ và i ≥ ith.",
+            explain: "Điều kiện cần và đủ: ánh sáng truyền từ môi trường chiết quang hơn sang kém (n₁ > n₂) và góc tới i ≥ ith."
+          },
+          {
+            id: "L2Q3", type: "dragdrop", level: "Vận dụng", topic: "Bài 5 & 6. Hiện tượng thực tế",
+            prompt: "Kéo (hoặc chạm chọn) từng hiện tượng vào đúng nhóm kiến thức giải thích tương ứng:",
+            buckets: [
+              { id: "kx", title: "🌊 Khúc xạ ánh sáng" },
+              { id: "pxtp", title: "✨ Phản xạ toàn phần" }
+            ],
+            items: [
+              { text: "Chiếc đũa nhìn như bị gãy trong cốc nước", bucket: "kx" },
+              { text: "Truyền tín hiệu Internet tốc độ cao qua cáp quang", bucket: "pxtp" },
+              { text: "Nhìn thấy đáy bể bơi nông hơn độ sâu thực tế", bucket: "kx" },
+              { text: "Hiện tượng ảo ảnh mặt đường nhựa nóng nắng", bucket: "pxtp" }
+            ],
+            hint: "Cáp quang và ảo ảnh giữ tia sáng phản xạ hoàn toàn không lọt ra ngoài.",
+            explain: "Đũa gãy và bể nước nông là do khúc xạ ánh sáng; cáp quang và ảo ảnh là ứng dụng/hiện tượng phản xạ toàn phần."
+          },
+          {
+            id: "L2Q4", type: "matching", level: "Nhận biết", topic: "Bài 5 & 6. Công thức",
+            prompt: "Ghép tên đại lượng/định luật với công thức đúng (có 1 công thức gây nhiễu):",
+            left: ["1. Chiết suất tuyệt đối", "2. Định luật khúc xạ", "3. Góc tới hạn PXTP", "4. Chiết suất tỉ đối n₂₁"],
+            right: [
+              { key: "A", text: "n₁ · sin(i) = n₂ · sin(r)" },
+              { key: "B", text: "sin(ith) = n₂ / n₁ (với n₁ > n₂)" },
+              { key: "C", text: "G = 25 / f" },
+              { key: "D", text: "n = c / v" },
+              { key: "E", text: "n₂₁ = sin(i) / sin(r)" }
+            ],
+            answers: ["D", "A", "B", "E"],
+            hint: "Chiết suất tuyệt đối so sánh tốc độ ánh sáng chân không c và trong môi trường v.",
+            explain: "1-D (n = c/v), 2-A (n₁sini = n₂sinr), 3-B (sin ith = n₂/n₁), 4-E (n₂₁ = sini/sinr)."
+          },
+          {
+            id: "L2Q5", type: "problem", level: "Vận dụng", topic: "Bài 6. Tính góc tới hạn",
+            prompt: "Chiếu một tia sáng từ thủy tinh có chiết suất n₁ = 1,5 ra không khí (n₂ = 1). Biết sin(42°) ≈ 2/3. Tính giá trị sin(ith) (dưới dạng số thập phân làm tròn 2 chữ số) và góc tới hạn phản xạ toàn phần ith?",
+            diagram: `<svg viewBox="0 0 260 130" width="100%" height="115"><rect x="10" y="65" width="240" height="55" fill="#cfe8ff"/><line x1="10" y1="65" x2="250" y2="65" stroke="#1a5fb4" stroke-width="2"/><line x1="130" y1="15" x2="130" y2="120" stroke="#777" stroke-dasharray="4"/><line x1="70" y1="115" x2="130" y2="65" stroke="#e01b24" stroke-width="2.5"/><line x1="130" y1="65" x2="225" y2="65" stroke="#e01b24" stroke-width="2.5"/><text x="20" y="30" font-size="12" fill="#333">Không khí (n₂ = 1)</text><text x="20" y="105" font-size="12" fill="#1a5fb4">Thủy tinh (n₁ = 1,5)</text><text x="95" y="108" font-size="11" font-weight="bold" fill="#e01b24">ith</text></svg>`,
+            fields: [
+              { label: "a) Giá trị sin(ith) (làm tròn 2 chữ số thập phân):", unit: "", answer: 0.67, tol: 0.02 },
+              { label: "b) Góc tới hạn phản xạ toàn phần ith:", unit: "độ (°)", answer: 42, tol: 0.5 }
+            ],
+            hint: "Áp dụng công thức sin(ith) = n₂ / n₁ = 1 / 1,5 = 2/3 ≈ 0,67.",
+            explain: "sin(ith) = 1 / 1,5 = 2/3 ≈ 0,67. Vì sin(42°) ≈ 2/3 nên góc tới hạn ith ≈ 42°."
+          }
+        ]
+      },
+      {
+        id: 2,
+        name: "Đỉnh Núi Cầu Vồng",
+        sub: "Bài 7 • Lăng kính & Màu sắc",
+        icon: "🌈",
+        x: 50, y: 74,
+        bg: "linear-gradient(180deg, #f6d32d 0%, #ff7800 62%, #8b5a2b 100%)",
+        artifact: { icon: "🔺", name: "Lăng Kính Cầu Vồng", desc: "Phân tách ánh sáng trắng thành 7 sắc cầu vồng rực rỡ!" },
+        badge: "🏅 Bậc Thầy Quang Phổ",
+        questions: [
+          {
+            id: "L3Q1", type: "mcq", level: "Nhận biết", topic: "Bài 7. Lăng kính",
+            prompt: "Khi chiếu một chùm ánh sáng trắng hẹp đi qua lăng kính thủy tinh, hiện tượng nào sau đây xảy ra?",
+            options: [
+              "Chùm sáng truyền thẳng qua lăng kính không đổi hướng",
+              "Chùm sáng bị lệch về phía đỉnh và giữ nguyên màu trắng",
+              "Chùm sáng bị lệch về phía đáy và tách thành dải màu từ đỏ đến tím",
+              "Chùm sáng bị phản xạ hoàn toàn trở lại"
+            ],
+            answer: 2,
+            hint: "Nhớ hiện tượng tán sắc ánh sáng Mặt Trời qua lăng kính.",
+            explain: "Lăng kính làm tia sáng lệch về phía đáy và phân tích ánh sáng trắng thành dải quang phổ liên tục từ đỏ đến tím."
+          },
+          {
+            id: "L3Q2", type: "mcq", level: "Thông hiểu", topic: "Bài 7. Ánh sáng đơn sắc",
+            prompt: "Tại sao khi chiếu một tia sáng ĐỎ đi qua lăng kính, ta KHÔNG thấy nó bị tách thành nhiều màu khác nhau?",
+            options: [
+              "Vì ánh sáng đỏ không bị khúc xạ khi qua lăng kính",
+              "Vì ánh sáng đỏ là ánh sáng đơn sắc, không bị tán sắc khi qua lăng kính",
+              "Vì lăng kính hấp thụ hết các màu khác trừ màu đỏ",
+              "Vì tia sáng đỏ đi song song với đáy lăng kính"
+            ],
+            answer: 1,
+            hint: "Phân biệt ánh sáng trắng (hỗn hợp) và ánh sáng đơn sắc.",
+            explain: "Ánh sáng đỏ là ánh sáng đơn sắc chỉ gồm một màu duy nhất nên khi qua lăng kính chỉ bị lệch về phía đáy chứ không bị tán sắc."
+          },
+          {
+            id: "L3Q3", type: "dragdrop", level: "Thông hiểu", topic: "Bài 7. Màu sắc của vật",
+            prompt: "Kéo mỗi trường hợp chiếu sáng vào đúng màu sắc mà mắt ta nhìn thấy của vật:",
+            buckets: [
+              { id: "red", title: "🔴 Nhìn thấy màu ĐỎ" },
+              { id: "black", title: "⚫ Nhìn thấy màu ĐEN" },
+              { id: "yellow", title: "🟡 Nhìn thấy màu VÀNG" }
+            ],
+            items: [
+              { text: "Chiếu ánh sáng trắng vào quả táo màu đỏ", bucket: "red" },
+              { text: "Chiếu ánh sáng lục vào chiếc áo màu đỏ", bucket: "black" },
+              { text: "Chiếu ánh sáng vàng vào tờ giấy màu trắng", bucket: "yellow" },
+              { text: "Chiếu ánh sáng trắng vào tấm bảng màu đen", bucket: "black" }
+            ],
+            hint: "Vật màu nào chỉ phản xạ ánh sáng màu đó; vật trắng phản xạ mọi màu; vật đen hấp thụ mọi màu.",
+            explain: "Áo đỏ hấp thụ ánh sáng lục nên không có tia phản xạ → thấy màu đen. Giấy trắng phản xạ ánh sáng vàng → thấy màu vàng."
+          },
+          {
+            id: "L3Q4", type: "truefalse", level: "Vận dụng cao", topic: "Bài 7. Tổng hợp Lăng kính",
+            prompt: "Đánh giá Đúng / Sai cho các phát biểu về lăng kính và tán sắc ánh sáng:",
+            statements: [
+              { text: "a) Lăng kính thường là khối chất trong suốt, đồng chất có dạng lăng trụ tam giác.", ans: true },
+              { text: "b) Khi ánh sáng trắng qua lăng kính, tia màu đỏ bị lệch nhiều nhất, tia tím lệch ít nhất.", ans: false },
+              { text: "c) Cầu vồng sau mưa hình thành do sự khúc xạ, phản xạ và tán sắc ánh sáng Mặt Trời qua các giọt nước.", ans: true },
+              { text: "d) Ánh sáng Mặt Trời là một loại ánh sáng đơn sắc màu vàng trắng.", ans: false }
+            ],
+            hint: "Tia tím có chiết suất lớn nhất trong thủy tinh nên bị lệch nhiều nhất.",
+            explain: "b) Sai vì tia đỏ lệch ít nhất, tia tím lệch nhiều nhất; d) Sai vì ánh sáng Mặt Trời là ánh sáng trắng gồm vô số ánh sáng màu."
+          },
+          {
+            id: "L3Q5", type: "fillblank", level: "Thông hiểu", topic: "Bài 7. Đường truyền qua lăng kính",
+            prompt: "Hoàn thành kết luận sau về tia sáng đi qua lăng kính đặt trong không khí:",
+            template: "Mọi tia sáng đơn sắc đi qua lăng kính đều bị lệch về phía ___0___ lăng kính. Trong dải màu quang phổ từ đỏ đến tím, tia màu ___1___ bị lệch nhiều nhất.",
+            chips: ["đáy", "đỉnh", "tím", "đỏ"],
+            answers: ["đáy", "tím"],
+            hint: "Phần dày hơn của lăng kính nằm ở phía nào?",
+            explain: "Tia ló luôn lệch về phía đáy lăng kính; tia tím có góc lệch lớn nhất."
+          }
+        ]
+      },
+      {
+        id: 3,
+        name: "Đảo Thấu Kính Bí Ẩn",
+        sub: "Bài 8, 9, 10 • Thấu kính & Kính lúp",
+        icon: "🔍",
+        x: 68, y: 46,
+        bg: "linear-gradient(180deg, #c061cb 0%, #813d9c 65%, #4a235a 100%)",
+        artifact: { icon: "🔎", name: "Kính Lúp Cổ Đại", desc: "Phóng đại những bí mật tí hon nhờ tiêu cự ngắn f < 25 cm!" },
+        badge: "🏅 Nhà Thiên Văn Học",
+        questions: [
+          {
+            id: "L4Q1", type: "mcq", level: "Nhận biết", topic: "Bài 8. Thấu kính",
+            prompt: "Dấu hiệu hình học giúp phân biệt nhanh thấu kính hội tụ và thấu kính phân kỳ là gì?",
+            options: [
+              "Thấu kính hội tụ có phần rìa mỏng hơn phần giữa; thấu kính phân kỳ có phần rìa dày hơn",
+              "Thấu kính hội tụ có phần rìa dày hơn phần giữa",
+              "Thấu kính phân kỳ luôn làm bằng nhựa đục",
+              "Cả hai loại thấu kính đều có độ dày bằng nhau ở mọi điểm"
+            ],
+            answer: 0,
+            hint: "Nhớ cụm từ: Hội tụ - rìa mỏng; Phân kỳ - rìa dày.",
+            explain: "Thấu kính hội tụ là thấu kính rìa mỏng; thấu kính phân kỳ là thấu kính rìa dày."
+          },
+          {
+            id: "L4Q2", type: "dragdrop", level: "Thông hiểu", topic: "Bài 8. Đặc điểm tia sáng & ảnh",
+            prompt: "Phân loại các đặc điểm sau vào đúng loại thấu kính tương ứng:",
+            buckets: [
+              { id: "tkht", title: "🔎 Thấu kính Hội tụ" },
+              { id: "tkpk", title: "👓 Thấu kính Phân kỳ" }
+            ],
+            items: [
+              { text: "Tia tới song song trục chính cho tia ló đi qua tiêu điểm F'", bucket: "tkht" },
+              { text: "Vật thật luôn cho ảnh ảo, cùng chiều, nhỏ hơn vật", bucket: "tkpk" },
+              { text: "Có thể tạo ảnh thật ngược chiều hứng được trên màn", bucket: "tkht" },
+              { text: "Tia tới song song trục chính cho tia ló loe rộng ra (kéo dài qua F')", bucket: "tkpk" }
+            ],
+            hint: "Thấu kính phân kỳ luôn tạo chùm tia ló phân kỳ và chỉ cho ảnh ảo nhỏ hơn vật.",
+            explain: "TKHT hội tụ chùm tia và tạo được ảnh thật trên màn; TKPK làm phân kỳ chùm tia và luôn tạo ảnh ảo nhỏ hơn vật."
+          },
+          {
+            id: "L4Q3", type: "truefalse", level: "Thông hiểu", topic: "Bài 8, 9, 10 Tổng hợp",
+            prompt: "Xét tính Đúng / Sai của các phát biểu sau về thấu kính và kính lúp:",
+            statements: [
+              { text: "a) Ảnh thật tạo bởi thấu kính luôn ngược chiều với vật và hứng được trên màn chắn.", ans: true },
+              { text: "b) Trong thí nghiệm Silbermann đo tiêu cự TKHT, khi ảnh thật cao bằng vật (h' = h) thì d = d' = 2f.", ans: true },
+              { text: "c) Kính lúp là một thấu kính phân kỳ có tiêu cự ngắn (f < 25 cm).", ans: false },
+              { text: "d) Một kính lúp có ghi 5× thì tiêu cự của kính là f = 5 cm.", ans: true }
+            ],
+            hint: "Kính lúp phải phóng đại vật nên là thấu kính gì? Công thức số bội giác G = 25 / f.",
+            explain: "c) Sai vì kính lúp là thấu kính hội tụ. d) Đúng vì f = 25 / G = 25 / 5 = 5 cm."
+          },
+          {
+            id: "L4Q4", type: "fillblank", level: "Nhận biết", topic: "Bài 10. Kính lúp",
+            prompt: "Hoàn thành cách sử dụng kính lúp để quan sát một vật nhỏ:",
+            template: "Khi dùng kính lúp, phải đặt vật nhỏ trong khoảng ___0___ của kính (d < f) để thu được ảnh ___1___, cùng chiều và lớn hơn vật.",
+            chips: ["tiêu cự", "thật", "ảo", "vô cực"],
+            answers: ["tiêu cự", "ảo"],
+            hint: "Ảnh cùng chiều với vật ở TKHT là ảnh gì và d phải như thế nào so với f?",
+            explain: "Đặt vật trong khoảng tiêu cự (d < f) sẽ cho ảnh ảo cùng chiều, lớn hơn vật."
+          },
+          {
+            id: "L4Q5", type: "problem", level: "Vận dụng", topic: "Bài 10. Bài tập thấu kính (Câu 20 mẫu)",
+            prompt: "Đặt vật sáng AB cao h = 2 cm vuông góc trục chính của một thấu kính hội tụ có tiêu cự f = 12 cm, vật cách thấu kính d = 18 cm. Áp dụng tam giác đồng dạng (hoặc công thức 1/f = 1/d + 1/d'), hãy tính khoảng cách từ ảnh đến thấu kính d' và chiều cao ảnh h'?",
+            diagram: `<svg viewBox="0 0 280 130" width="100%" height="120"><line x1="10" y1="65" x2="270" y2="65" stroke="#333" stroke-width="1.5"/><line x1="120" y1="12" x2="120" y2="118" stroke="#1c71d8" stroke-width="3"/><polygon points="120,8 115,18 125,18" fill="#1c71d8"/><polygon points="120,122 115,112 125,112" fill="#1c71d8"/><line x1="55" y1="65" x2="55" y2="35" stroke="#e01b24" stroke-width="3"/><polygon points="55,30 51,38 59,38" fill="#e01b24"/><line x1="55" y1="35" x2="120" y2="35" stroke="#e65c00" stroke-width="1.5"/><line x1="120" y1="35" x2="250" y2="100" stroke="#e65c00" stroke-width="1.5"/><line x1="55" y1="35" x2="250" y2="100" stroke="#26a269" stroke-width="1.5"/><line x1="250" y1="65" x2="250" y2="100" stroke="#813d9c" stroke-width="3"/><text x="48" y="80" font-size="11" font-weight="bold">A</text><text x="48" y="26" font-size="11" font-weight="bold">B</text><text x="115" y="79" font-size="11" font-weight="bold">O</text><text x="160" y="79" font-size="11" fill="#1a5fb4">F'(f=12)</text><text x="245" y="59" font-size="11" font-weight="bold">A'</text><text x="245" y="114" font-size="11" font-weight="bold">B'</text></svg>`,
+            fields: [
+              { label: "a) Khoảng cách từ ảnh đến thấu kính d':", unit: "cm", answer: 36, tol: 0.2 },
+              { label: "b) Chiều cao của ảnh A'B' (h'):", unit: "cm", answer: 4, tol: 0.1 }
+            ],
+            hint: "Từ tam giác đồng dạng: h'/h = d'/d và d'/(d' - f) = d'/f? Chính xác hơn: 1/d' = 1/f - 1/d = 1/12 - 1/18 = 1/36 ⇒ d' = 36 cm; h' = h · (d'/d).",
+            explain: "1/d' = 1/12 - 1/18 = (3 - 2)/36 = 1/36 ⇒ d' = 36 cm. Độ phóng đại: h' = h × (d'/d) = 2 × (36/18) = 4 cm."
+          }
+        ]
+      },
+      {
+        id: 4,
+        name: "Thành Phố Điện Trở",
+        sub: "Bài 11, 12 • Định luật Ohm & Mạch",
+        icon: "⚡",
+        x: 84, y: 69,
+        bg: "linear-gradient(180deg, #ff9f43 0%, #e65c00 65%, #7a2e00 100%)",
+        artifact: { icon: "➰", name: "Cuộn Dây Ohm", desc: "Điều khiển dòng electron chính xác qua từng nhánh mạch!" },
+        badge: "🏅 Kỹ Sư Mạch Điện",
+        questions: [
+          {
+            id: "L5Q1", type: "mcq", level: "Nhận biết", topic: "Bài 11. Điện trở dây dẫn",
+            prompt: "Công thức tính điện trở R của một đoạn dây dẫn đồng chất có chiều dài l, tiết diện S và điện trở suất ρ là:",
+            options: ["R = ρ · S / l", "R = ρ · l / S", "R = l / (ρ · S)", "R = U · I"],
+            answer: 1,
+            hint: "Dây càng dài điện trở càng lớn, tiết diện càng lớn điện trở càng nhỏ.",
+            explain: "Điện trở tỉ lệ thuận với chiều dài l và điện trở suất ρ, tỉ lệ nghịch với tiết diện S: R = ρ · l / S."
+          },
+          {
+            id: "L5Q2", type: "matching", level: "Nhận biết", topic: "Bài 12. Đoạn mạch nối tiếp, song song",
+            prompt: "Ghép đại lượng trong đoạn mạch 2 điện trở R₁, R₂ với biểu thức đúng (có 1 biểu thức gây nhiễu):",
+            left: ["1. Cường độ dòng điện mạch nối tiếp", "2. Hiệu điện thế mạch nối tiếp", "3. Điện trở tương đương nối tiếp", "4. Điện trở tương đương song song"],
+            right: [
+              { key: "A", text: "U = U₁ + U₂" },
+              { key: "B", text: "Rtđ = (R₁ · R₂) / (R₁ + R₂)" },
+              { key: "C", text: "I = U · R" },
+              { key: "D", text: "I = I₁ = I₂" },
+              { key: "E", text: "Rtđ = R₁ + R₂" }
+            ],
+            answers: ["D", "A", "E", "B"],
+            hint: "Trong mạch nối tiếp, dòng điện chỉ có một con đường chạy qua cả hai điện trở.",
+            explain: "Nối tiếp: I = I₁ = I₂, U = U₁ + U₂, Rtđ = R₁ + R₂. Song song: 1/Rtđ = 1/R₁ + 1/R₂ ⇒ Rtđ = R₁R₂/(R₁+R₂)."
+          },
+          {
+            id: "L5Q3", type: "truefalse", level: "Thông hiểu", topic: "Bài 11 & 12. Định luật Ohm",
+            prompt: "Xác định Đúng / Sai cho các phát biểu về điện trở và mạch điện:",
+            statements: [
+              { text: "a) Vật liệu có điện trở suất ρ càng nhỏ thì dẫn điện càng tốt (như Bạc, Đồng).", ans: true },
+              { text: "b) Theo định luật Ohm, cường độ dòng điện tỉ lệ nghịch với hiệu điện thế đặt vào hai đầu dây.", ans: false },
+              { text: "c) Khi mắc thêm một điện trở song song vào mạch, điện trở tương đương của đoạn mạch giảm đi.", ans: true },
+              { text: "d) Trong mạch gồm R₁ ≠ R₂ mắc song song, cường độ dòng điện qua R₁ và R₂ luôn bằng nhau.", ans: false }
+            ],
+            hint: "I = U / R nên I tỉ lệ thuận với U. Mạch song song có U bằng nhau, I chia theo tỉ lệ nghịch với R.",
+            explain: "b) Sai (I tỉ lệ thuận với U); d) Sai (Hiệu điện thế bằng nhau U₁ = U₂, còn I₁ ≠ I₂ khi R₁ ≠ R₂)."
+          },
+          {
+            id: "L5Q4", type: "fillblank", level: "Thông hiểu", topic: "Bài 11. Định luật Ohm",
+            prompt: "Điền vào chỗ trống quy luật của định luật Ohm I = U / R:",
+            template: "Nếu giữ nguyên hiệu điện thế U ở hai đầu đoạn mạch và tăng điện trở R lên 2 lần thì cường độ dòng điện I chạy qua mạch sẽ ___0___ đi ___1___ lần.",
+            chips: ["giảm", "tăng", "2", "4"],
+            answers: ["giảm", "2"],
+            hint: "Cường độ dòng điện tỉ lệ nghịch với điện trở.",
+            explain: "Vì I = U / R tỉ lệ nghịch với R nên khi R tăng 2 lần (U không đổi) thì I giảm 2 lần."
+          },
+          {
+            id: "L5Q5", type: "problem", level: "Vận dụng", topic: "Bài 11. Bài toán dây dẫn (Câu 21 mẫu)",
+            prompt: "Một dây đồng có điện trở suất ρ = 1,7 × 10⁻⁸ Ω·m, chiều dài l = 100 m và tiết diện S = 0,5 mm² (= 0,5 × 10⁻⁶ m²). Tính điện trở R của dây và cường độ dòng điện I khi mắc dây vào hiệu điện thế U = 6,8 V?",
+            diagram: `<svg viewBox="0 0 260 120" width="100%" height="110"><rect x="30" y="35" width="200" height="50" fill="none" stroke="#333" stroke-width="2.5"/><rect x="85" y="25" width="90" height="20" fill="#ffd84d" stroke="#8b5a2b" stroke-width="2" rx="4"/><text x="115" y="39" font-size="11" font-weight="bold">R = ?</text><rect x="115" y="75" width="30" height="20" fill="#fff"/><line x1="125" y1="73" x2="125" y2="97" stroke="#c01c28" stroke-width="3"/><line x1="135" y1="78" x2="135" y2="92" stroke="#1c71d8" stroke-width="3"/><text x="103" y="112" font-size="11" font-weight="bold" fill="#1a5fb4">U = 6,8 V</text></svg>`,
+            fields: [
+              { label: "a) Điện trở dây dẫn R:", unit: "Ω", answer: 3.4, tol: 0.05 },
+              { label: "b) Cường độ dòng điện I:", unit: "A", answer: 2, tol: 0.05 }
+            ],
+            hint: "R = (1,7·10⁻⁸ × 100) / (0,5·10⁻⁶) = 1,7 / 0,5. Sau đó tính I = U / R.",
+            explain: "a) R = (1,7×10⁻⁸ × 100) / (0,5×10⁻⁶) = 3,4 Ω. b) I = U / R = 6,8 / 3,4 = 2 A."
+          },
+          {
+            id: "L5Q6", type: "problem", level: "Vận dụng", topic: "Bài 12. Mạch song song",
+            prompt: "Cho hai điện trở R₁ = 6 Ω và R₂ = 12 Ω mắc song song vào nguồn điện có hiệu điện thế U = 12 V. Tính điện trở tương đương Rtđ của đoạn mạch và cường độ dòng điện mạch chính I?",
+            diagram: `<svg viewBox="0 0 260 125" width="100%" height="115"><line x1="25" y1="62" x2="70" y2="62" stroke="#333" stroke-width="2.5"/><line x1="70" y1="30" x2="70" y2="95" stroke="#333" stroke-width="2.5"/><line x1="70" y1="30" x2="190" y2="30" stroke="#333" stroke-width="2.5"/><line x1="70" y1="95" x2="190" y2="95" stroke="#333" stroke-width="2.5"/><line x1="190" y1="30" x2="190" y2="95" stroke="#333" stroke-width="2.5"/><line x1="190" y1="62" x2="235" y2="62" stroke="#333" stroke-width="2.5"/><rect x="100" y="20" width="60" height="20" fill="#d4f7e5" stroke="#26a269" stroke-width="2" rx="4"/><text x="109" y="34" font-size="11" font-weight="bold">R₁ = 6Ω</text><rect x="100" y="85" width="60" height="20" fill="#dceeff" stroke="#1c71d8" stroke-width="2" rx="4"/><text x="106" y="99" font-size="11" font-weight="bold">R₂ = 12Ω</text><text x="100" y="66" font-size="12" font-weight="bold" fill="#c01c28">U = 12 V</text></svg>`,
+            fields: [
+              { label: "a) Điện trở tương đương Rtđ:", unit: "Ω", answer: 4, tol: 0.05 },
+              { label: "b) Cường độ dòng điện mạch chính I:", unit: "A", answer: 3, tol: 0.05 }
+            ],
+            hint: "Rtđ = (R₁·R₂) / (R₁ + R₂) = (6 × 12) / (6 + 12). Sau đó I = U / Rtđ.",
+            explain: "Rtđ = (6 × 12) / (6 + 12) = 72 / 18 = 4 Ω. Cường độ mạch chính I = 12 / 4 = 3 A."
+          }
+        ]
+      },
+      {
+        id: 5,
+        name: "Lâu Đài Kho Báu Năng Lượng",
+        sub: "Bài 13 • Năng lượng & Tiền điện",
+        icon: "🏰",
+        x: 84, y: 27,
+        bg: "linear-gradient(180deg, #ffd84d 0%, #f5a623 65%, #9c6b30 100%)",
+        artifact: { icon: "🗝️", name: "Chìa Khóa Năng Lượng", desc: "Mở khóa Rương Kho Báu Tối Thượng và làm chủ mọi hóa đơn điện!" },
+        badge: "👑 Vua Kho Báu KHTN 9",
+        questions: [
+          {
+            id: "L6Q1", type: "mcq", level: "Nhận biết", topic: "Bài 13. Năng lượng điện",
+            prompt: "Số đếm của công tơ điện tại gia đình cho biết trực tiếp đại lượng nào sau đây?",
+            options: [
+              "Công suất điện trung bình (đơn vị W)",
+              "Cường độ dòng điện lớn nhất (đơn vị A)",
+              "Năng lượng điện đã tiêu thụ (đơn vị kWh)",
+              "Hiệu điện thế lưới điện (đơn vị V)"
+            ],
+            answer: 2,
+            hint: "Mỗi số điện tương ứng với 1 kWh = 3.600.000 J.",
+            explain: "Công tơ điện đo năng lượng điện tiêu thụ theo đơn vị kilôoát giờ (kWh)."
+          },
+          {
+            id: "L6Q2", type: "matching", level: "Nhận biết", topic: "Bài 13. Công thức điện năng & công suất",
+            prompt: "Ghép đúng mỗi khái niệm với công thức hoặc ý nghĩa chính xác (có 1 ý gây nhiễu):",
+            left: ["1. Năng lượng của dòng điện", "2. Công suất điện đoạn mạch", "3. Quy đổi 1 kWh ra Jun", "4. Ý nghĩa ghi '220V - 1000W'"],
+            right: [
+              { key: "A", text: "P = U · I" },
+              { key: "B", text: "3 600 000 J (3,6 MJ)" },
+              { key: "C", text: "Dùng ở U = 220V thì công suất tiêu thụ là 1000W" },
+              { key: "D", text: "W = U · I · t" },
+              { key: "E", text: "R = U · I" }
+            ],
+            answers: ["D", "A", "B", "C"],
+            hint: "Năng lượng bằng công suất nhân thời gian: W = P · t = U · I · t.",
+            explain: "1-D (W = UIt), 2-A (P = UI), 3-B (1 kWh = 1000 W × 3600 s = 3,6·10⁶ J), 4-C."
+          },
+          {
+            id: "L6Q3", type: "dragdrop", level: "Vận dụng", topic: "Bài 13. Tính nhanh điện năng (kWh)",
+            prompt: "Kéo từng thiết bị điện vào đúng mức điện năng tiêu thụ của nó:",
+            buckets: [
+              { id: "e02", title: "💡 Tiêu thụ 0,2 kWh" },
+              { id: "e10", title: "🍚 Tiêu thụ 1,0 kWh" },
+              { id: "e30", title: "🚿 Tiêu thụ 3,0 kWh" }
+            ],
+            items: [
+              { text: "Quạt điện 50 W dùng trong 4 giờ", bucket: "e02" },
+              { text: "Đèn LED 40 W dùng trong 5 giờ", bucket: "e02" },
+              { text: "Nồi cơm điện 500 W dùng trong 2 giờ", bucket: "e10" },
+              { text: "Bình nóng lạnh 2000 W dùng trong 1,5 giờ", bucket: "e30" }
+            ],
+            hint: "Đổi W → kW (chia 1000), sau đó nhân với số giờ sử dụng: W(kWh) = P(kW) × t(h).",
+            explain: "50W = 0,05kW × 4h = 0,2 kWh; 40W × 5h = 0,2 kWh; 0,5kW × 2h = 1,0 kWh; 2kW × 1,5h = 3,0 kWh."
+          },
+          {
+            id: "L6Q4", type: "truefalse", level: "Thông hiểu", topic: "Bài 13. Giá trị định mức",
+            prompt: "Một bóng đèn sợi đốt ghi 220V - 44W được mắc vào đúng hiệu điện thế 220V. Hãy xét tính Đúng / Sai:",
+            statements: [
+              { text: "a) Cường độ dòng điện định mức chạy qua bóng đèn là 0,2 A.", ans: true },
+              { text: "b) Điện trở của bóng đèn khi sáng bình thường là 1100 Ω.", ans: true },
+              { text: "c) Nếu thắp sáng đèn trong 10 giờ, điện năng tiêu thụ là 44 kWh.", ans: false },
+              { text: "d) Nếu mắc bóng đèn vào nguồn 110V, đèn sẽ sáng yếu hơn bình thường.", ans: true }
+            ],
+            hint: "Tính I = P/U = 44/220; R = U/I; chú ý đổi 44W = 0,044 kW trước khi nhân 10 giờ!",
+            explain: "c) Sai vì 44W = 0,044 kW ⇒ 0,044 × 10 = 0,44 kWh (không phải 44 kWh)."
+          },
+          {
+            id: "L6Q5", type: "problem", level: "Vận dụng cao", topic: "Bài 13. Trùm Cuối - Tính tiền điện (Câu 22 mẫu)",
+            prompt: "Trong 30 ngày, gia đình bạn An dùng đúng hiệu điện thế định mức: 1 tủ lạnh 150 W chạy trung bình 8 giờ/ngày và 1 nồi cơm điện 800 W chạy trung bình 1,5 giờ/ngày. Biết giá điện là 2 000 đồng/kWh. Tính tổng điện năng tiêu thụ trong 30 ngày và số tiền điện phải trả?",
+            diagram: `<svg viewBox="0 0 280 120" width="100%" height="110"><rect x="20" y="15" width="95" height="90" rx="8" fill="#dceeff" stroke="#1c71d8" stroke-width="2.5"/><line x1="20" y1="48" x2="115" y2="48" stroke="#1c71d8" stroke-width="2"/><text x="33" y="36" font-size="11" font-weight="bold">❄️ Tủ lạnh</text><text x="30" y="68" font-size="11">150W • 8h/ngày</text><text x="30" y="88" font-size="10" fill="#1a5fb4">× 30 ngày</text><rect x="145" y="25" width="115" height="80" rx="12" fill="#fff4cc" stroke="#e65c00" stroke-width="2.5"/><text x="158" y="50" font-size="11" font-weight="bold">🍚 Nồi cơm</text><text x="154" y="70" font-size="11">800W • 1,5h/ngày</text><text x="154" y="88" font-size="10" fill="#b84a00">Giá: 2.000đ/kWh</text></svg>`,
+            fields: [
+              { label: "a) Tổng điện năng tiêu thụ trong 30 ngày:", unit: "kWh", answer: 72, tol: 0.2 },
+              { label: "b) Tổng tiền điện phải trả (nhập số liền, ví dụ 144000):", unit: "đồng", answer: 144000, tol: 100 }
+            ],
+            hint: "Mỗi ngày: Tủ lạnh = 0,15×8 = 1,2 kWh; Nồi cơm = 0,8×1,5 = 1,2 kWh. Tổng 1 ngày = 2,4 kWh. Nhân 30 ngày rồi nhân 2000 đồng!",
+            explain: "Điện năng 1 ngày = (0,15×8) + (0,8×1,5) = 1,2 + 1,2 = 2,4 kWh. Trong 30 ngày: 2,4 × 30 = 72 kWh. Tiền điện: 72 × 2 000 = 144 000 đồng."
+          }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       3. GAME STATE & PERSISTENCE
+       ========================================================================= */
+    const STORAGE_KEY = 'khtn9_treasure_save_v1';
+    const TEAM_COLORS = ['#ff6b6b', '#4dabf7', '#51cf66', '#fcc419'];
+
+    let state = {
+      mode: 'individual', // 'individual' | 'teacher'
+      playerName: 'Nhà Thám Hiểm Nhí',
+      avatar: '🧑‍🔬',
+      score: 0,
+      coins: 100,
+      unlockedLand: 0, // highest unlocked index
+      currentLandPos: 0,
+      solvedIds: [],
+      mistakeIds: [],
+      completedLands: [],
+      // Teacher mode props
+      teams: [],
+      activeTeamIdx: 0,
+      timerSeconds: 30,
+      unlockAll: false
+    };
+
+    let activeSession = {
+      landId: 0,
+      qIndex: 0,
+      isMistakeArena: false,
+      questionsList: [],
+      userSelection: null,
+      submitted: false,
+      hintUsed: false,
+      timerInterval: null,
+      timeLeft: 0
+    };
+
+    /* =========================================================================
+       4. INITIALIZATION & START SCREEN LOGIC
+       ========================================================================= */
+    function renderTeamInputs() {
+      const count = parseInt(document.getElementById('sel-team-count').value, 10);
+      const defaults = ['Đội Tia Sáng', 'Đội Cơ Năng', 'Đội Electron', 'Đội Quang Phổ'];
+      const container = document.getElementById('team-names-inputs');
+      container.innerHTML = '';
+      for (let i = 0; i < count; i++) {
+        container.innerHTML += `<input class="styled-input team-name-inp" value="${defaults[i]}" maxlength="18" placeholder="Tên đội ${i+1}"/>`;
+      }
+    }
+
+    function pickAvatar(el) {
+      SoundEngine.click();
+      document.querySelectorAll('.avatar-opt').forEach(o => o.classList.remove('selected'));
+      el.classList.add('selected');
+      state.avatar = el.dataset.emoji;
+    }
+
+    function loadSavedIndividual() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          Object.assign(state, parsed);
+        }
+      } catch (e) {}
+    }
+
+    function saveIndividual() {
+      if (state.mode !== 'individual') return;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          playerName: state.playerName,
+          avatar: state.avatar,
+          score: state.score,
+          coins: state.coins,
+          unlockedLand: state.unlockedLand,
+          currentLandPos: state.currentLandPos,
+          solvedIds: state.solvedIds,
+          mistakeIds: state.mistakeIds,
+          completedLands: state.completedLands
+        }));
+      } catch (e) {}
+    }
+
+    function startIndividualMode(reset) {
+      SoundEngine.unlock();
+      SoundEngine.startBGM();
+      if (reset) {
+        localStorage.removeItem(STORAGE_KEY);
+        state.score = 0;
+        state.coins = 100;
+        state.unlockedLand = 0;
+        state.currentLandPos = 0;
+        state.solvedIds = [];
+        state.mistakeIds = [];
+        state.completedLands = [];
+      } else {
+        loadSavedIndividual();
+      }
+      state.mode = 'individual';
+      state.unlockAll = false;
+      const inpName = document.getElementById('inp-player-name').value.trim();
+      if (inpName) state.playerName = inpName;
+      const selAvatar = document.querySelector('.avatar-opt.selected');
+      if (selAvatar) state.avatar = selAvatar.dataset.emoji;
+
+      enterMapScreen();
+    }
+
+    function startTeacherMode() {
+      SoundEngine.unlock();
+      SoundEngine.startBGM();
+      state.mode = 'teacher';
+      state.score = 0;
+      state.coins = 999;
+      state.unlockedLand = 0;
+      state.currentLandPos = 0;
+      state.solvedIds = [];
+      state.mistakeIds = [];
+      state.completedLands = [];
+      state.unlockAll = false;
+
+      const inps = document.querySelectorAll('.team-name-inp');
+      state.teams = Array.from(inps).map((inp, idx) => ({
+        name: inp.value.trim() || `Đội ${idx + 1}`,
+        score: 0,
+        color: TEAM_COLORS[idx % TEAM_COLORS.length]
+      }));
+      state.activeTeamIdx = 0;
+      enterMapScreen();
+    }
+
+    function enterMapScreen() {
+      document.getElementById('start-modal').classList.remove('open');
+      document.getElementById('hud-bar').style.display = 'flex';
+      document.getElementById('map-screen').style.display = 'block';
+
+      if (state.mode === 'teacher') {
+        document.getElementById('hud-mode-label').textContent = '📺 CHẾ ĐỘ LỚP HỌC';
+        document.getElementById('hud-player-pill').style.display = 'none';
+        document.getElementById('teacher-bar').classList.add('active');
+        renderTeacherBar();
+      } else {
+        document.getElementById('hud-mode-label').textContent = '🧭 THÁM HIỂM CÁ NHÂN';
+        document.getElementById('hud-player-pill').style.display = 'flex';
+        document.getElementById('hud-player-name').textContent = state.playerName;
+        document.getElementById('teacher-bar').classList.remove('active');
+      }
+
+      document.getElementById('avatar-emoji').textContent = state.avatar;
+      renderMap();
+      updateHUD();
+    }
+
+    function backToStart() {
+      SoundEngine.click();
+      document.getElementById('start-modal').classList.add('open');
+    }
+
+    /* =========================================================================
+       5. MAP RENDERING & HUD UPDATES
+       ========================================================================= */
+    function renderMap() {
+      const svgPaths = document.getElementById('svg-paths-layer');
+      const islandsLayer = document.getElementById('islands-layer');
+      svgPaths.innerHTML = '';
+      islandsLayer.innerHTML = '';
+
+      // Draw curved paths between consecutive lands
+      for (let i = 0; i < LANDS.length - 1; i++) {
+        const a = LANDS[i], b = LANDS[i + 1];
+        const x1 = (a.x / 100) * 1600, y1 = (a.y / 100) * 900;
+        const x2 = (b.x / 100) * 1600, y2 = (b.y / 100) * 900;
+        const cx = (x1 + x2) / 2;
+        const cy = Math.min(y1, y2) - 90;
+        const isPathOpen = state.unlockAll || state.unlockedLand >= i + 1;
+
+        const pathBg = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        pathBg.setAttribute('d', `M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}`);
+        pathBg.setAttribute('fill', 'none');
+        pathBg.setAttribute('stroke', isPathOpen ? 'rgba(255, 216, 77, 0.95)' : 'rgba(255, 255, 255, 0.35)');
+        pathBg.setAttribute('stroke-width', '12');
+        pathBg.setAttribute('stroke-dasharray', '22 14');
+        pathBg.setAttribute('stroke-linecap', 'round');
+        if (isPathOpen) pathBg.setAttribute('filter', 'url(#glow)');
+        svgPaths.appendChild(pathBg);
+      }
+
+      // Render 6 3D Islands
+      LANDS.forEach((land, idx) => {
+        const isUnlocked = state.unlockAll || idx <= state.unlockedLand;
+        const isCompleted = state.completedLands.includes(land.id);
+        const solvedCount = land.questions.filter(q => state.solvedIds.includes(q.id)).length;
+
+        const node = document.createElement('div');
+        node.className = `land-node ${isUnlocked ? '' : 'locked'} ${isCompleted ? 'completed' : ''}`;
+        node.style.left = land.x + '%';
+        node.style.top = land.y + '%';
+        node.onclick = () => openLand(land.id);
+
+        node.innerHTML = `
+          <div class="island-3d-base" style="background:${land.bg}">
+            <div class="island-progress-pill">${solvedCount}/${land.questions.length} ⭐</div>
+            <div class="island-icon">${land.icon}</div>
+            <div class="island-chest">${isCompleted ? '🏆' : '🧰'}</div>
+            ${!isUnlocked ? `<div class="obstacle-lock">🚧 Chướng ngại vật</div>` : ''}
+          </div>
+          <div class="island-label">
+            <div>Vùng ${idx + 1}: ${land.name}</div>
+            <div style="font-size:0.82em;color:#8b5a2b;">${land.sub}</div>
+          </div>
+        `;
+        islandsLayer.appendChild(node);
+      });
+
+      // Position Explorer Avatar
+      const curr = LANDS[state.currentLandPos] || LANDS[0];
+      const av = document.getElementById('map-avatar');
+      av.style.left = curr.x + '%';
+      av.style.top = (curr.y - 4) + '%';
+    }
+
+    function updateHUD() {
+      document.getElementById('hud-score').textContent = state.score;
+      document.getElementById('hud-coins').textContent = state.mode === 'teacher' ? '∞' : state.coins;
+      document.getElementById('hud-items-count').textContent = state.completedLands.length;
+      document.getElementById('hud-mistakes-count').textContent = state.mistakeIds.length;
+
+      const totalQ = LANDS.reduce((acc, l) => acc + l.questions.length, 0);
+      document.getElementById('overall-progress-pill').textContent =
+        `Tiến độ: ${state.solvedIds.length} / ${totalQ} thử thách • ${state.completedLands.length}/6 Rương báu`;
+
+      if (state.mode === 'teacher') renderTeacherBar();
+    }
+
+    function renderTeacherBar() {
+      const box = document.getElementById('teacher-teams-container');
+      box.innerHTML = '';
+      state.teams.forEach((t, idx) => {
+        const div = document.createElement('div');
+        div.className = `team-card ${idx === state.activeTeamIdx ? 'active-turn' : ''}`;
+        div.onclick = () => { SoundEngine.click(); state.activeTeamIdx = idx; renderTeacherBar(); };
+        div.innerHTML = `
+          <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${t.color};"></span>
+          <span>${t.name}: <strong>${t.score}</strong>đ</span>
+          <button class="team-score-btn" onclick="event.stopPropagation();adjustTeamScore(${idx}, 10)">+</button>
+          <button class="team-score-btn" onclick="event.stopPropagation();adjustTeamScore(${idx}, -10)">-</button>
+        `;
+        box.appendChild(div);
+      });
+    }
+
+    function adjustTeamScore(idx, delta) {
+      SoundEngine.click();
+      state.teams[idx].score = Math.max(0, state.teams[idx].score + delta);
+      renderTeacherBar();
+    }
+
+    function spinRandomTeam() {
+      SoundEngine.unlock();
+      let spins = 0;
+      const iv = setInterval(() => {
+        state.activeTeamIdx = Math.floor(Math.random() * state.teams.length);
+        renderTeacherBar();
+        SoundEngine.tick();
+        spins++;
+        if (spins >= 12) {
+          clearInterval(iv);
+          SoundEngine.correct();
+        }
+      }, 85);
+    }
+
+    function updateTimerSetting(val) {
+      state.timerSeconds = parseInt(val, 10);
+    }
+
+    function toggleUnlockAll() {
+      SoundEngine.click();
+      state.unlockAll = !state.unlockAll;
+      document.getElementById('btn-unlock-all').textContent = `🔓 Mở tự do: ${state.unlockAll ? 'BẬT' : 'TẮT'}`;
+      renderMap();
+    }
+
+    /* =========================================================================
+       6. OPENING A LAND & RENDERING 6 CHALLENGE TYPES
+       ========================================================================= */
+    function openLand(landId) {
+      if (!state.unlockAll && landId > state.unlockedLand) {
+        SoundEngine.wrong();
+        alert(`🚧 Vùng đất "${LANDS[landId].name}" đang bị phong ấn! Hãy hoàn thành các thử thách ở Vùng ${landId} để phá vỡ chướng ngại vật nhé!`);
+        return;
+      }
+      SoundEngine.click();
+      state.currentLandPos = landId;
+      renderMap();
+
+      const land = LANDS[landId];
+      // Start at first unsolved question if any, else question 0
+      let startIdx = land.questions.findIndex(q => !state.solvedIds.includes(q.id));
+      if (startIdx === -1) startIdx = 0;
+
+      activeSession = {
+        landId,
+        qIndex: startIdx,
+        isMistakeArena: false,
+        questionsList: land.questions,
+        userSelection: null,
+        submitted: false,
+        hintUsed: false,
+        timerInterval: null,
+        timeLeft: 0
+      };
+
+      document.getElementById('challenge-modal').classList.add('open');
+      renderCurrentQuestion();
+    }
+
+    function closeChallengeModal() {
+      stopTimer();
+      document.getElementById('challenge-modal').classList.remove('open');
+      renderMap();
+      updateHUD();
+    }
+
+    function renderCurrentQuestion() {
+      stopTimer();
+      const q = activeSession.questionsList[activeSession.qIndex];
+      const land = LANDS.find(l => l.questions.some(item => item.id === q.id));
+
+      activeSession.submitted = false;
+      activeSession.hintUsed = false;
+
+      document.getElementById('ch-land-name').textContent = activeSession.isMistakeArena ? '🛠️ Đấu trường sửa lỗi' : `${land.icon} ${land.name}`;
+      document.getElementById('ch-level').textContent = q.level;
+      document.getElementById('ch-topic').textContent = q.topic;
+      document.getElementById('ch-progress').textContent = `Câu ${activeSession.qIndex + 1}/${activeSession.questionsList.length}`;
+
+      document.getElementById('btn-submit-answer').style.display = 'inline-flex';
+      document.getElementById('btn-retry-question').style.display = 'none';
+      document.getElementById('btn-next-question').style.display = 'none';
+      document.getElementById('btn-teacher-reveal').style.display = state.mode === 'teacher' ? 'inline-flex' : 'none';
+
+      const body = document.getElementById('ch-body');
+      let html = `<div class="question-prompt">${q.prompt}</div>`;
+
+      // Type 1: Multiple Choice
+      if (q.type === 'mcq') {
+        activeSession.userSelection = null;
+        const letters = ['A', 'B', 'C', 'D'];
+        html += `<div class="mcq-grid">` + q.options.map((opt, idx) => `
+          <button class="mcq-option" data-idx="${idx}" onclick="selectMCQ(${idx})">
+            <span class="opt-letter">${letters[idx]}</span>
+            <span>${opt}</span>
+          </button>
+        `).join('') + `</div>`;
+      }
+
+      // Type 2: True / False (4 statements)
+      else if (q.type === 'truefalse') {
+        activeSession.userSelection = new Array(q.statements.length).fill(null);
+        html += `<div class="tf-list">` + q.statements.map((st, idx) => `
+          <div class="tf-row" id="tf-row-${idx}">
+            <span>${st.text}</span>
+            <div class="tf-btns">
+              <button class="tf-btn" id="tf-${idx}-true" onclick="selectTF(${idx}, true)">Đúng</button>
+              <button class="tf-btn" id="tf-${idx}-false" onclick="selectTF(${idx}, false)">Sai</button>
+            </div>
+          </div>
+        `).join('') + `</div>`;
+      }
+
+      // Type 3: Fill in the Blanks
+      else if (q.type === 'fillblank') {
+        activeSession.userSelection = new Array(q.answers.length).fill('');
+        activeSession.activeBlankIdx = 0;
+        let sentence = q.template;
+        q.answers.forEach((_, idx) => {
+          sentence = sentence.replace(`___${idx}___`, `<span class="blank-slot ${idx===0?'active-slot':''}" id="blank-${idx}" onclick="focusBlank(${idx})">[ Chỗ trống ${idx+1} ]</span>`);
+        });
+        html += `<div class="blank-sentence">${sentence}</div>`;
+        html += `<div class="chip-bank">` + q.chips.map((c, idx) => `
+          <button class="word-chip" id="chip-${idx}" onclick="pickWordChip('${c.replace(/'/g, "\\'")}', ${idx})">${c}</button>
+        `).join('') + `</div>`;
+      }
+
+      // Type 4: Matching (4 left vs 5 right)
+      else if (q.type === 'matching') {
+        activeSession.userSelection = new Array(q.left.length).fill(null);
+        activeSession.selectedLeftIdx = 0;
+        html += `<div style="font-size:12px;font-weight:700;color:#5c3a1a;">👉 Chọn 1 mục ở Cột Trái rồi chọn đáp án tương ứng ở Cột Phải (có 1 ý gây nhiễu):</div>`;
+        html += `<div class="match-grid">
+          <div class="match-col">
+            ${q.left.map((txt, idx) => `
+              <div class="match-item ${idx===0?'selected':''}" id="m-left-${idx}" onclick="selectMatchLeft(${idx})">
+                <span>${txt}</span>
+                <span class="pair-badge" id="m-badge-${idx}" style="display:none;"></span>
+              </div>
+            `).join('')}
+          </div>
+          <div class="match-col">
+            ${q.right.map(r => `
+              <div class="match-item" id="m-right-${r.key}" onclick="selectMatchRight('${r.key}')">
+                <span><strong>${r.key}.</strong> ${r.text}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>`;
+      }
+
+      // Type 5: Drag & Drop + Click-to-place
+      else if (q.type === 'dragdrop') {
+        activeSession.userSelection = {}; // itemIdx -> bucketId
+        activeSession.activeDragIdx = null;
+        html += `<div style="font-size:12px;font-weight:700;color:#5c3a1a;">👉 Kéo thẻ bên dưới thả vào nhóm đúng (hoặc chạm chọn thẻ rồi chạm vào nhóm):</div>`;
+        html += `<div class="chip-bank" id="dd-pool" ondragover="allowDrop(event)" ondrop="dropToPool(event)">` +
+          q.items.map((it, idx) => `
+            <div class="drag-chip" id="dd-chip-${idx}" draggable="true" ondragstart="dragStart(event, ${idx})" onclick="selectDragChip(${idx})">${it.text}</div>
+          `).join('') + `</div>`;
+        html += `<div class="buckets-grid" style="grid-template-columns: repeat(${q.buckets.length}, 1fr);">` +
+          q.buckets.map(b => `
+            <div class="bucket-box" id="bucket-${b.id}" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)" ondrop="dropToBucket(event, '${b.id}')" onclick="clickBucket('${b.id}')">
+              <div class="bucket-title">${b.title}</div>
+              <div class="bucket-items" id="bucket-items-${b.id}"></div>
+            </div>
+          `).join('') + `</div>`;
+      }
+
+      // Type 6: Situational / Problem Solving
+      else if (q.type === 'problem') {
+        html += `<div class="problem-layout">
+          <div class="diagram-card">
+            <div style="font-weight:800;font-size:12px;color:#8b5a2b;margin-bottom:6px;">📐 SƠ ĐỒ MINH HỌA TÌNH HUỐNG</div>
+            ${q.diagram}
+          </div>
+          <div class="input-group-list">
+            ${q.fields.map((f, idx) => `
+              <div class="calc-field" id="calc-wrap-${idx}">
+                <label>${f.label}</label>
+                <div class="calc-input-row">
+                  <input type="number" step="any" id="calc-inp-${idx}" placeholder="Nhập kết quả số..." />
+                  ${f.unit ? `<span class="unit-tag">${f.unit}</span>` : ''}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>`;
+      }
+
+      html += `<div class="hint-box" id="ch-hint">💡 <strong>Gợi ý:</strong> ${q.hint}</div>`;
+      html += `<div class="feedback-box" id="ch-feedback"></div>`;
+      body.innerHTML = html;
+
+      // Start countdown timer in Teacher mode
+      if (state.mode === 'teacher' && state.timerSeconds > 0) {
+        startTimer(state.timerSeconds);
+      } else {
+        document.getElementById('ch-timer').style.display = 'none';
+      }
+    }
+
+    /* =========================================================================
+       7. INTERACTION HANDLERS FOR EACH QUESTION TYPE
+       ========================================================================= */
+    function selectMCQ(idx) {
+      if (activeSession.submitted) return;
+      SoundEngine.click();
+      activeSession.userSelection = idx;
+      document.querySelectorAll('.mcq-option').forEach((el, i) => {
+        el.classList.toggle('selected', i === idx);
+      });
+    }
+
+    function selectTF(idx, val) {
+      if (activeSession.submitted) return;
+      SoundEngine.click();
+      activeSession.userSelection[idx] = val;
+      document.getElementById(`tf-${idx}-true`).className = `tf-btn ${val === true ? 'active-true' : ''}`;
+      document.getElementById(`tf-${idx}-false`).className = `tf-btn ${val === false ? 'active-false' : ''}`;
+    }
+
+    function focusBlank(idx) {
+      if (activeSession.submitted) return;
+      SoundEngine.click();
+      // If filled, clicking clears it
+      if (activeSession.userSelection[idx]) {
+        activeSession.userSelection[idx] = '';
+        const slot = document.getElementById(`blank-${idx}`);
+        slot.textContent = `[ Chỗ trống ${idx + 1} ]`;
+      }
+      activeSession.activeBlankIdx = idx;
+      document.querySelectorAll('.blank-slot').forEach((el, i) => el.classList.toggle('active-slot', i === idx));
+    }
+
+    function pickWordChip(word) {
+      if (activeSession.submitted) return;
+      SoundEngine.click();
+      const idx = activeSession.activeBlankIdx;
+      activeSession.userSelection[idx] = word;
+      const slot = document.getElementById(`blank-${idx}`);
+      slot.textContent = word;
+      // Auto move to next empty blank
+      const nextEmpty = activeSession.userSelection.findIndex(v => !v);
+      if (nextEmpty !== -1) focusBlank(nextEmpty);
+    }
+
+    function selectMatchLeft(idx) {
+      if (activeSession.submitted) return;
+      SoundEngine.click();
+      activeSession.selectedLeftIdx = idx;
+      document.querySelectorAll('[id^="m-left-"]').forEach((el, i) => el.classList.toggle('selected', i === idx));
+    }
+
+    function selectMatchRight(key) {
+      if (activeSession.submitted) return;
+      SoundEngine.click();
+      const leftIdx = activeSession.selectedLeftIdx;
+      activeSession.userSelection[leftIdx] = key;
+      const badge = document.getElementById(`m-badge-${leftIdx}`);
+      badge.style.display = 'inline-block';
+      badge.textContent = `→ ${key}`;
+      document.getElementById(`m-left-${leftIdx}`).classList.add('paired');
+      // Auto advance left pointer
+      const nextUnpaired = activeSession.userSelection.findIndex(v => !v);
+      if (nextUnpaired !== -1) selectMatchLeft(nextUnpaired);
+    }
+
+    // Drag & Drop + Touch-friendly Click-to-place
+    function allowDrop(ev) { ev.preventDefault(); ev.currentTarget.classList.add('drag-over'); }
+    function leaveDrop(ev) { ev.currentTarget.classList.remove('drag-over'); }
+    function dragStart(ev, idx) { ev.dataTransfer.setData('text/plain', idx); activeSession.activeDragIdx = idx; }
+    function dropToBucket(ev, bucketId) {
+      ev.preventDefault();
+      ev.currentTarget.classList.remove('drag-over');
+      const idx = parseInt(ev.dataTransfer.getData('text/plain'), 10);
+      moveChipToBucket(idx, bucketId);
+    }
+    function dropToPool(ev) {
+      ev.preventDefault();
+      const idx = parseInt(ev.dataTransfer.getData('text/plain'), 10);
+      if (activeSession.submitted) return;
+      const chip = document.getElementById(`dd-chip-${idx}`);
+      document.getElementById('dd-pool').appendChild(chip);
+      delete activeSession.userSelection[idx];
+    }
+    function selectDragChip(idx) {
+      if (activeSession.submitted) return;
+      SoundEngine.click();
+      activeSession.activeDragIdx = idx;
+      document.querySelectorAll('.drag-chip').forEach(c => c.classList.remove('active-chip'));
+      document.getElementById(`dd-chip-${idx}`).classList.add('active-chip');
+    }
+    function clickBucket(bucketId) {
+      if (activeSession.submitted || activeSession.activeDragIdx === null) return;
+      moveChipToBucket(activeSession.activeDragIdx, bucketId);
+      activeSession.activeDragIdx = null;
+      document.querySelectorAll('.drag-chip').forEach(c => c.classList.remove('active-chip'));
+    }
+    function moveChipToBucket(idx, bucketId) {
+      if (activeSession.submitted || isNaN(idx)) return;
+      SoundEngine.click();
+      const chip = document.getElementById(`dd-chip-${idx}`);
+      document.getElementById(`bucket-items-${bucketId}`).appendChild(chip);
+      activeSession.userSelection[idx] = bucketId;
+    }
+
+    /* =========================================================================
+       8. EVALUATION, HINTS, MISTAKE TRACKING & TEACHER REVEAL
+       ========================================================================= */
+    function showHint() {
+      SoundEngine.click();
+      const hintEl = document.getElementById('ch-hint');
+      if (hintEl.classList.contains('show')) return;
+      if (state.mode === 'individual' && !activeSession.hintUsed) {
+        if (state.coins < 10) {
+          alert('🪙 Bạn không đủ 10 xu! Hãy trả lời đúng các câu hỏi để tích thêm xu nhé.');
+          return;
+        }
+        state.coins -= 10;
+        activeSession.hintUsed = true;
+        updateHUD();
+        saveIndividual();
+      }
+      hintEl.classList.add('show');
+    }
+
+    function submitCurrentAnswer() {
+      if (activeSession.submitted) return;
+      const q = activeSession.questionsList[activeSession.qIndex];
+      let isCorrect = false;
+
+      if (q.type === 'mcq') {
+        if (activeSession.userSelection === null) { alert('Hãy chọn một đáp án A, B, C hoặc D!'); return; }
+        isCorrect = activeSession.userSelection === q.answer;
+        document.querySelectorAll('.mcq-option').forEach((el, i) => {
+          if (i === q.answer) el.classList.add('correct');
+          else if (i === activeSession.userSelection && !isCorrect) el.classList.add('wrong');
+        });
+      }
+      else if (q.type === 'truefalse') {
+        if (activeSession.userSelection.includes(null)) { alert('Hãy chọn Đúng hoặc Sai cho cả 4 ý a, b, c, d!'); return; }
+        let allOk = true;
+        q.statements.forEach((st, i) => {
+          const ok = activeSession.userSelection[i] === st.ans;
+          if (!ok) allOk = false;
+          document.getElementById(`tf-row-${i}`).classList.add(ok ? 'correct' : 'wrong');
+        });
+        isCorrect = allOk;
+      }
+      else if (q.type === 'fillblank') {
+        if (activeSession.userSelection.some(v => !v)) { alert('Hãy điền đầy đủ tất cả các chỗ trống!'); return; }
+        let allOk = true;
+        q.answers.forEach((ans, i) => {
+          const ok = activeSession.userSelection[i] === ans;
+          if (!ok) allOk = false;
+          document.getElementById(`blank-${i}`).classList.add(ok ? 'correct' : 'wrong');
+        });
+        isCorrect = allOk;
+      }
+      else if (q.type === 'matching') {
+        if (activeSession.userSelection.includes(null)) { alert('Hãy ghép đủ cả 4 cặp ở cột trái!'); return; }
+        let allOk = true;
+        q.answers.forEach((ans, i) => {
+          const ok = activeSession.userSelection[i] === ans;
+          if (!ok) allOk = false;
+          document.getElementById(`m-left-${i}`).classList.add(ok ? 'correct' : 'wrong');
+        });
+        isCorrect = allOk;
+      }
+      else if (q.type === 'dragdrop') {
+        if (Object.keys(activeSession.userSelection).length < q.items.length) {
+          alert('Hãy phân loại hết tất cả các thẻ vào đúng nhóm!');
+          return;
+        }
+        let allOk = true;
+        q.items.forEach((it, i) => {
+          const ok = activeSession.userSelection[i] === it.bucket;
+          if (!ok) allOk = false;
+          document.getElementById(`dd-chip-${i}`).classList.add(ok ? 'correct' : 'wrong');
+        });
+        isCorrect = allOk;
+      }
+      else if (q.type === 'problem') {
+        let allOk = true;
+        for (let i = 0; i < q.fields.length; i++) {
+          const valStr = document.getElementById(`calc-inp-${i}`).value.trim().replace(',', '.');
+          if (valStr === '') { alert('Hãy nhập đầy đủ kết quả tính toán cho các ý!'); return; }
+          const num = parseFloat(valStr);
+          const ok = Math.abs(num - q.fields[i].answer) <= q.fields[i].tol;
+          if (!ok) allOk = false;
+          document.getElementById(`calc-wrap-${i}`).style.borderColor = ok ? '#26a269' : '#c01c28';
+          document.getElementById(`calc-wrap-${i}`).style.background = ok ? '#d4f7e5' : '#ffd9dc';
+        }
+        isCorrect = allOk;
+      }
+
+      finalizeQuestionOutcome(isCorrect, q);
+    }
+
+    function teacherRevealAnswer() {
+      const q = activeSession.questionsList[activeSession.qIndex];
+      let summary = '';
+      if (q.type === 'mcq') summary = `Đáp án đúng: ${['A','B','C','D'][q.answer]} (${q.options[q.answer]})`;
+      else if (q.type === 'truefalse') summary = q.statements.map(s => `${s.text.slice(0,2)} ${s.ans ? 'Đúng' : 'Sai'}`).join(' | ');
+      else if (q.type === 'fillblank') summary = `Đáp án: ${q.answers.join(' — ')}`;
+      else if (q.type === 'matching') summary = q.answers.map((a, i) => `${i+1}-${a}`).join(', ');
+      else if (q.type === 'dragdrop') summary = q.items.map(it => `${it.text} → ${q.buckets.find(b=>b.id===it.bucket).title}`).join(' | ');
+      else if (q.type === 'problem') summary = q.fields.map(f => `${f.label} ${f.answer} ${f.unit}`).join(' | ');
+
+      stopTimer();
+      const fb = document.getElementById('ch-feedback');
+      fb.className = 'feedback-box show success';
+      fb.innerHTML = `👁️ <strong>Đáp án (Chế độ Giáo viên):</strong> ${summary}<br/>📖 <strong>Giải thích:</strong> ${q.explain}`;
+      document.getElementById('btn-next-question').style.display = 'inline-flex';
+    }
+
+    function finalizeQuestionOutcome(isCorrect, q) {
+      stopTimer();
+      activeSession.submitted = true;
+      const fb = document.getElementById('ch-feedback');
+      document.getElementById('btn-submit-answer').style.display = 'none';
+      document.getElementById('btn-next-question').style.display = 'inline-flex';
+
+      if (isCorrect) {
+        SoundEngine.correct();
+        launchConfetti();
+        const pts = q.level === 'Vận dụng cao' ? 40 : (q.level === 'Vận dụng' ? 30 : 20);
+        if (!state.solvedIds.includes(q.id)) {
+          state.solvedIds.push(q.id);
+          state.score += pts;
+          state.coins += 20;
+        }
+        // Remove from mistakes if mastered!
+        state.mistakeIds = state.mistakeIds.filter(id => id !== q.id);
+
+        if (state.mode === 'teacher') {
+          state.teams[state.activeTeamIdx].score += pts;
+        }
+
+        fb.className = 'feedback-box show success';
+        fb.innerHTML = `🎉 <strong>CHÍNH XÁC! (+${pts} điểm${state.mode==='individual'?' & +20 xu':''})</strong><br/>📖 <strong>Giải thích:</strong> ${q.explain}`;
+      } else {
+        SoundEngine.wrong();
+        if (!state.mistakeIds.includes(q.id)) state.mistakeIds.push(q.id);
+        fb.className = 'feedback-box show error';
+        fb.innerHTML = `❌ <strong>CHƯA CHÍNH XÁC!</strong> Đừng lo, hãy xem giải thích và bấm <em>"Thử lại (Sửa lỗi)"</em> ngay nhé!<br/>📖 <strong>Giải thích ngắn gọn:</strong> ${q.explain}`;
+        document.getElementById('btn-retry-question').style.display = 'inline-flex';
+      }
+
+      saveIndividual();
+      updateHUD();
+    }
+
+    function retryCurrentQuestion() {
+      SoundEngine.click();
+      renderCurrentQuestion();
+    }
+
+    function nextQuestion() {
+      SoundEngine.click();
+      if (activeSession.qIndex < activeSession.questionsList.length - 1) {
+        activeSession.qIndex++;
+        renderCurrentQuestion();
+      } else {
+        closeChallengeModal();
+        if (!activeSession.isMistakeArena) {
+          checkLandCompletion(activeSession.landId);
+        }
+      }
+    }
+
+    /* =========================================================================
+       9. LAND COMPLETION, CHEST OPENING & GRAND VICTORY
+       ========================================================================= */
+    function checkLandCompletion(landId) {
+      const land = LANDS[landId];
+      const allSolved = land.questions.every(q => state.solvedIds.includes(q.id));
+      if (!allSolved) return;
+
+      const firstTime = !state.completedLands.includes(landId);
+      if (firstTime) {
+        state.completedLands.push(landId);
+        state.coins += 50;
+        if (landId + 1 > state.unlockedLand && landId + 1 < LANDS.length) {
+          state.unlockedLand = landId + 1;
+        }
+        saveIndividual();
+        updateHUD();
+        renderMap();
+        showChestCeremony(land);
+      }
+    }
+
+    function showChestCeremony(land) {
+      SoundEngine.unlock();
+      launchConfetti();
+      const allCleared = state.completedLands.length === LANDS.length;
+      document.getElementById('ceremony-title').textContent = allCleared
+        ? '👑 KHO BÁU TỐI THƯỢNG ĐÃ MỞ!'
+        : `🧰 MỞ RƯƠNG BÁU — ${land.name.toUpperCase()}`;
+
+      const body = document.getElementById('ceremony-body');
+      body.innerHTML = `
+        <div style="font-size:64px;animation:bounceChest 1.2s infinite;">${land.artifact.icon}</div>
+        <h2 style="margin:6px 0;color:#b84a00;">Nhận Bảo Vật: ${land.artifact.name}</h2>
+        <p style="margin:0;font-weight:700;color:#4a3519;">${land.artifact.desc}</p>
+        <div style="background:#fff;border:2px solid #f5c211;border-radius:14px;padding:10px 18px;font-weight:800;">
+          🏆 Huy hiệu mới: <span style="color:#813d9c;">${land.badge}</span> &nbsp;|&nbsp; 🪙 +50 Xu thưởng!
+        </div>
+        ${land.id < LANDS.length - 1
+          ? `<p style="color:#1c8553;font-weight:900;">✨ Chướng ngại vật đã bị phá hủy! Vùng ${land.id + 2}: "${LANDS[land.id + 1].name}" đã được mở khóa!</p>`
+          : `<h3 style="color:#c01c28;margin:4px 0;">🎊 CHÚC MỪNG! BẠN ĐÃ CHINH PHỤC TOÀN BỘ 6 VÙNG ĐẤT KHTN 9!</h3>`
+        }
+        <button class="btn-3d btn-green" onclick="closeModal('ceremony-modal')">🗺️ Tiếp tục phiêu lưu</button>
+      `;
+      document.getElementById('ceremony-modal').classList.add('open');
+    }
+
+    /* =========================================================================
+       10. INVENTORY, MISTAKE ARENA & LEADERBOARD
+       ========================================================================= */
+    function openInventory() {
+      SoundEngine.click();
+      const body = document.getElementById('inventory-body');
+      body.innerHTML = `<div class="cards-grid">` + LANDS.map(l => {
+        const owned = state.completedLands.includes(l.id);
+        return `
+          <div class="collect-card ${owned ? '' : 'locked'}">
+            <div class="collect-icon">${l.artifact.icon}</div>
+            <h4 style="margin:6px 0 4px;color:#3d250e;">${l.artifact.name}</h4>
+            <div style="font-size:12px;font-weight:700;color:#813d9c;margin-bottom:4px;">${l.badge}</div>
+            <div style="font-size:11px;color:#555;">${owned ? l.artifact.desc : `Hoàn thành Vùng ${l.id+1} để mở khóa`}</div>
+          </div>
+        `;
+      }).join('') + `</div>`;
+      document.getElementById('inventory-modal').classList.add('open');
+    }
+
+    function openMistakeArena() {
+      SoundEngine.click();
+      const body = document.getElementById('mistake-body');
+      if (state.mistakeIds.length === 0) {
+        body.innerHTML = `
+          <div style="text-align:center;padding:24px;">
+            <div style="font-size:52px;">🌟</div>
+            <h3 style="color:#26a269;">Tuyệt vời! Bạn chưa có câu nào cần sửa lỗi.</h3>
+            <p style="font-weight:700;color:#555;">Hãy tiếp tục chinh phục các vùng đất mới trên bản đồ nhé!</p>
+          </div>`;
+      } else {
+        const missedQs = [];
+        LANDS.forEach(l => l.questions.forEach(q => {
+          if (state.mistakeIds.includes(q.id)) missedQs.push({ land: l, q });
+        }));
+        body.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>Có ${missedQs.length} kiến thức bạn từng trả lời sai. Hãy luyện lại để xóa lỗi và lấy lại điểm!</strong>
+            <button class="btn-3d btn-green" onclick="startMistakePractice()">⚔️ Luyện lại tất cả ngay</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            ${missedQs.map((item, idx) => `
+              <div style="background:#fff;border:2px solid #e01b24;border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                <div>
+                  <span style="font-size:11px;font-weight:800;color:#c01c28;">${item.land.name} • ${item.q.topic}</span>
+                  <div style="font-weight:700;font-size:13px;">${item.q.prompt}</div>
+                </div>
+                <button class="btn-3d btn-sm" onclick="practiceSingleMistake(${idx})">Ôn câu này</button>
+              </div>
+            `).join('')}
+          </div>`;
+      }
+      document.getElementById('mistake-modal').classList.add('open');
+    }
+
+    function startMistakePractice() {
+      const list = [];
+      LANDS.forEach(l => l.questions.forEach(q => {
+        if (state.mistakeIds.includes(q.id)) list.push(q);
+      }));
+      if (list.length === 0) return;
+      closeModal('mistake-modal');
+      activeSession = {
+        landId: 0, qIndex: 0, isMistakeArena: true, questionsList: list,
+        userSelection: null, submitted: false, hintUsed: false, timerInterval: null, timeLeft: 0
+      };
+      document.getElementById('challenge-modal').classList.add('open');
+      renderCurrentQuestion();
+    }
+
+    function practiceSingleMistake(idx) {
+      const list = [];
+      LANDS.forEach(l => l.questions.forEach(q => {
+        if (state.mistakeIds.includes(q.id)) list.push(q);
+      }));
+      closeModal('mistake-modal');
+      activeSession = {
+        landId: 0, qIndex: idx, isMistakeArena: true, questionsList: list,
+        userSelection: null, submitted: false, hintUsed: false, timerInterval: null, timeLeft: 0
+      };
+      document.getElementById('challenge-modal').classList.add('open');
+      renderCurrentQuestion();
+    }
+
+    function openLeaderboard() {
+      SoundEngine.unlock();
+      launchConfetti();
+      const sorted = [...state.teams].sort((a, b) => b.score - a.score);
+      document.getElementById('ceremony-title').textContent = '🏆 BẢNG XẾP HẠNG THI ĐUA LỚP HỌC';
+      document.getElementById('ceremony-body').innerHTML = `
+        <div style="width:100%;display:flex;flex-direction:column;gap:10px;">
+          ${sorted.map((t, i) => `
+            <div style="background:#fff;border:3px solid ${t.color};border-radius:16px;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;font-size:18px;font-weight:900;">
+              <span>${i===0?'🥇':i===1?'🥈':i===2?'🥉':'🎖️'} Hạng ${i+1}: ${t.name}</span>
+              <span style="color:#b84a00;">${t.score} điểm</span>
+            </div>
+          `).join('')}
+        </div>
+        <button class="btn-3d btn-blue" onclick="closeModal('ceremony-modal')">Đóng bảng xếp hạng</button>
+      `;
+      document.getElementById('ceremony-modal').classList.add('open');
+    }
+
+    /* =========================================================================
+       11. TIMER, FULLSCREEN, AUDIO & CONFETTI FX
+       ========================================================================= */
+    function startTimer(sec) {
+      stopTimer();
+      activeSession.timeLeft = sec;
+      const badge = document.getElementById('ch-timer');
+      badge.style.display = 'inline-block';
+      badge.classList.remove('urgent');
+      badge.textContent = `⏱️ ${sec}s`;
+
+      activeSession.timerInterval = setInterval(() => {
+        activeSession.timeLeft--;
+        badge.textContent = `⏱️ ${activeSession.timeLeft}s`;
+        if (activeSession.timeLeft <= 5 && activeSession.timeLeft > 0) {
+          badge.classList.add('urgent');
+          SoundEngine.tick();
+        }
+        if (activeSession.timeLeft <= 0) {
+          stopTimer();
+          SoundEngine.wrong();
+          badge.textContent = '⏱️ Hết giờ!';
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (activeSession.timerInterval) {
+        clearInterval(activeSession.timerInterval);
+        activeSession.timerInterval = null;
+      }
+    }
+
+    function toggleBGM() {
+      const on = SoundEngine.toggleBGM();
+      document.getElementById('btn-bgm').textContent = on ? '🎵 Nhạc: Bật' : '🔇 Nhạc: Tắt';
+    }
+
+    function toggleFullscreen() {
+      const stage = document.getElementById('app-stage');
+      if (!document.fullscreenElement) {
+        if (stage.requestFullscreen) stage.requestFullscreen();
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen();
+      }
+    }
+
+    function closeModal(id) {
+      SoundEngine.click();
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById('fx-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = canvas.offsetWidth;
+      canvas.height = canvas.offsetHeight;
+      const colors = ['#ffd84d', '#3fe094', '#52a5ff', '#ff6b6b', '#c061cb'];
+      const parts = Array.from({ length: 75 }, () => ({
+        x: canvas.width * (0.2 + Math.random() * 0.6),
+        y: canvas.height * 0.3,
+        vx: (Math.random() - 0.5) * 10,
+        vy: -Math.random() * 9 - 3,
+        size: 6 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        life: 70
+      }));
+      function frame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        parts.forEach(p => {
+          if (p.life > 0) {
+            alive = true;
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.35;
+            p.life--;
+            ctx.fillStyle = p.color;
+            ctx.fillRect(p.x, p.y, p.size, p.size * 0.6);
+          }
+        });
+        if (alive) requestAnimationFrame(frame);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    // Boot Start Screen Team Inputs
+    renderTeamInputs();
+  </script>
+</body>
+</html>
+```
+
+---
